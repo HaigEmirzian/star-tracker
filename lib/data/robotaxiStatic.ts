@@ -587,10 +587,10 @@ export const fsdAttachRate: CitedFigure<number> = {
 };
 
 export const fsdCumulativeMiles: CitedFigure<number> = {
-  value: 18_001_521_096,
-  source: "https://teslanorth.com/2026/11/24/tesla-fsds-live-counter-passes-18-billion-supervised-miles/",
-  sourceLabel: "TeslaNorth - Tesla counter, Nov 24, 2026",
-  note: "Published observation of Tesla's public FSD (Supervised) counter on November 24. Exact observation time was not supplied.",
+  value: 18_294_186_153,
+  source: "https://fsd-fakten.ch/",
+  sourceLabel: "FSD Fakten - Tesla counter, Dec 1, 2026",
+  note: "FSD Fakten recorded Tesla's public counter (https://www.tesla.com/fsd/safety) at 07:23 UTC on December 1, 2026. Tesla's display uses an average-rate estimate.",
 };
 
 // Periodically recalibrate against dated observations of Tesla's public FSD
@@ -598,13 +598,12 @@ export const fsdCumulativeMiles: CitedFigure<number> = {
 // measured counter delta; it must never be presented as live telemetry.
 export const fsdMilesAnchor = {
   miles: fsdCumulativeMiles,
-  /** Approximate midday Eastern time; the source gives only the date. */
-  asOfIso: "2026-11-24T17:00:00Z",
+  asOfIso: "2026-12-01T07:23:00Z",
   milesPerDay: {
-    value: 45_257_723,
+    value: 45_262_619,
     source: "https://fsdtracker.yeaker.com/",
-    sourceLabel: "FSD Tracker - Nov 26 daily counter delta",
-    note: "Third-party daily mileage delta calculated from Tesla's public counter on November 26, 2026; the actual rate varies.",
+    sourceLabel: "FSD Tracker - Dec 1 daily growth cross-check",
+    note: "Estimated from FSD Fakten's November 29 07:26 UTC and December 1 07:23 UTC readings of Tesla's public counter. FSD Tracker independently reported a December 1 daily delta of 45,273,368 miles.",
   } as CitedFigure<number>,
 };
 
