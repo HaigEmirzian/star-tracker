@@ -13,8 +13,13 @@ import type { CitedFigure } from "@/lib/data/gpuSpecs";
 // particular) have already been revised upward once by SpaceX; per policy
 // here, only the latest confirmed figure is shown, with no mention of the
 // superseded one.
+const kyberGalaxyAnnouncement = {
+  source: "https://nvidianews.nvidia.com/news/nvidia-launches-vera-rubin-nvl72-space-computing-platform-in-partnership-with-spacex",
+  sourceLabel: "NVIDIA — Kyber Galaxy announcement, December 1, 2026",
+};
+
 export const starmind = {
-  lastUpdated: "2026-11-25",
+  lastUpdated: "2026-12-01",
   status: "PRE-DEPLOYMENT" as const,
   confirmedDate: "2026-06-24",
   partner: "Nvidia",
@@ -123,7 +128,7 @@ export const starmind = {
       source:
         "https://www.lightreading.com/satellite/with-nvidia-on-board-spacex-orbital-data-centers-to-hit-significant-scale-in-2028",
       sourceLabel: "Light Reading — orbital data centers to hit 'significant scale' in 2028",
-      note: "Musk, Aug 2026: the space-optimized Vera Rubin NVL72 system is designed for launch to orbit in Q4 2027 — distinct from the AI1 prototype test targeted for early 2027",
+      note: "Musk, Aug 2026: the space-optimized Vera Rubin NVL72 system is designed for launch to orbit in Q4 2027 — distinct from the AI1 prototype test targeted for early 2027. NVIDIA reaffirmed a 2027 launch target when it unveiled Kyber Galaxy on December 1.",
     } as CitedFigure<string>,
     significantScaleYear: {
       value: "2028",
@@ -136,19 +141,15 @@ export const starmind = {
   perSatelliteHardware: {
     rubinGpuCount: {
       value: 72,
-      source:
-        "https://www.sahmcapital.com/news/content/nvidia-nvda-secures-exclusive-chips-role-in-orbital-ai-data-centers-2026-08-08",
-      sourceLabel: "Sahm Capital — Nvidia exclusive chips role coverage",
-      note: "Full Vera Rubin NVL72-equivalent rack per satellite",
+      ...kyberGalaxyAnnouncement,
+      note: "72 Rubin GPUs per Kyber Galaxy system, linked to the Vera CPUs via NVLink.",
     } as CitedFigure<number>,
     veraCpuCount: {
       value: 36,
-      source:
-        "https://www.sahmcapital.com/news/content/nvidia-nvda-secures-exclusive-chips-role-in-orbital-ai-data-centers-2026-08-08",
-      sourceLabel: "Sahm Capital — Nvidia exclusive chips role coverage",
+      ...kyberGalaxyAnnouncement,
     } as CitedFigure<number>,
-    configDescription: "NVL72-equivalent rack",
+    configDescription: "NVIDIA Kyber Galaxy (Vera Rubin NVL72)",
   },
   description:
-    "Starmind is SpaceX's orbital AI data center program, built in partnership with Nvidia. Satellites carry onboard GPUs/CPUs to run AI inference directly in orbit, powered by continuous solar exposure, with results downlinked in milliseconds — no ground data center relay required.",
+    "Starmind is SpaceX’s orbital AI data center program. SpaceX and NVIDIA co-designed Kyber Galaxy, a compact Vera Rubin NVL72 system with 72 Rubin GPUs and 36 Vera CPUs per system. The satellites are designed to run AI inference in orbit using solar power and deployable radiators.",
 };
