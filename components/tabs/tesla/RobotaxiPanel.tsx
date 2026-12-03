@@ -3,6 +3,7 @@ import {
   cybercabFleetCount,
   quarterlyPaidMiles,
   regulatoryActions,
+  robotaxiAutonomousMilesCounter,
   robotaxiCities,
   texasFleetCount,
 } from "@/lib/data/robotaxiStatic";
@@ -84,7 +85,7 @@ export default function RobotaxiPanel({ incidents, news, fleet }: RobotaxiPanelP
             <Metric
               label="Unsupervised mi"
               value={compact(cumulativeUnsupervisedMiles.value)}
-              sub="+620K in the six weeks to 3 Sep."
+              sub={`Sept. 3 disclosure. Tesla's Dec. 2 fleet counter showed ~${compact(robotaxiAutonomousMilesCounter.value)} autonomous mi (est.).`}
             />
             <Metric
               label="TX fleet"
