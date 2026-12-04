@@ -53,8 +53,15 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
     // Oct. 17 app notification, reproduced and cross-checked in reporting:
     // https://driveteslacanada.ca/news/tesla-cybercab-midnight-operating-hours-austin/
     // https://www.notateslaapp.com/news/4844/tesla-extends-robotaxi-hours-again-now-until-midnight
+    evidence: [
+      {
+        value: "2026-12-03",
+        source: "https://x.com/elonmusk/status/2128358917470318873",
+        sourceLabel: "Elon Musk — Dec. 3 highway rollout statement",
+      },
+    ],
     notes:
-      "First city to run unsupervised. Public Cybercab rides opened in a limited Austin geofence on 2026-09-04. On 2026-10-17, Tesla app notifications reported Cybercab rides available until midnight local time.",
+      "First city to run unsupervised. Public Cybercab rides opened in a limited Austin geofence on 2026-09-04. On 2026-10-17, Tesla app notifications reported Cybercab rides available until midnight local time. On 2026-12-03, Musk said highway operations were coming soon in response to an Austin Robotaxi update. He gave no start date, routes, or vehicle details.",
   },
   {
     id: "dallas",
@@ -716,4 +723,4 @@ export const notDisclosed = [
   "Incidents per mile — NHTSA's ADS reports cover all Tesla autonomous operation while Tesla's mileage figures cover paid miles only, so the two cannot be divided into a rate",
 ];
 
-export const robotaxiLastUpdated = "2026-11-26";
+export const robotaxiLastUpdated = "2026-12-03";
