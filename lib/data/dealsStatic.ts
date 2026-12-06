@@ -19,6 +19,13 @@ const colossusYearEndTarget: CitedFigure<string> = {
   sourceLabel: "Elon Musk - Oct 31 Colossus 2 year-end target",
 };
 
+const colossus2ItPowerForecast: CitedFigure<string> = {
+  value: "Separately, on Dec 6 Musk forecast roughly 2.5 GW of IT power at Colossus 2 alone within about 30 days.",
+  source: "https://x.com/elonmusk/status/2129507934644396418",
+  sourceLabel: "Elon Musk - Dec 6 Colossus 2 IT power forecast",
+  note: "Musk forecast roughly double the 1,246 MW estimated by Epoch AI (https://epoch.ai/data/ai-data-centers/directory/colossus-2). He did not specify which buildings the forecast includes or confirm commissioning.",
+};
+
 // Manually maintained, cited data on SpaceX's third-party AI compute
 // contracts (Colossus data center leases, plus the Cursor acquisition).
 // Same discipline as starmindStatic.ts/fccStatic.ts: every dollar/capacity
@@ -192,6 +199,7 @@ export const dealsRollup = {
   // Included in the existing source list; the text appears in the GPU note.
   colossusBuildout,
   colossusYearEndTarget,
+  colossus2ItPowerForecast,
   colossusCapacityGw: {
     value: 2,
     source: "https://www.teslarati.com/spacex-confirms-third-massive-compute-deal-colossus-memphis/",
@@ -206,4 +214,4 @@ export const dealsRollup = {
   } as CitedFigure<number>,
 };
 
-export const dealsLastUpdated = "2026-11-26";
+export const dealsLastUpdated = "2026-12-06";
