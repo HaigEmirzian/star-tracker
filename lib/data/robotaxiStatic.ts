@@ -94,8 +94,15 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
       source: "https://thechargeport.com/robotaxi-tracker",
       sourceLabel: "The Chargeport — robotaxi status tracker",
     },
+    evidence: [
+      {
+        value: "2026-12-06",
+        source: "https://usonwheels.com/tesla-cybercab-miami-launch/",
+        sourceLabel: "US on Wheels — reported Miami-area Cybercab highway sighting, Dec. 6",
+      },
+    ],
     notes:
-      "First market outside Texas and California, and the first to launch driverless on day one rather than ramping through a safety-driver phase.",
+      "First market outside Texas and California, and the first to launch driverless on day one rather than ramping through a safety-driver phase. Footage shared on December 6 showed a Cybercab traveling on a Miami-area highway with no one visible inside. Public Cybercab highway rides remain unconfirmed.",
   },
   {
     id: "orlando",
@@ -716,4 +723,4 @@ export const notDisclosed = [
   "Incidents per mile — NHTSA's ADS reports cover all Tesla autonomous operation while Tesla's mileage figures cover paid miles only, so the two cannot be divided into a rate",
 ];
 
-export const robotaxiLastUpdated = "2026-11-26";
+export const robotaxiLastUpdated = "2026-12-06";
