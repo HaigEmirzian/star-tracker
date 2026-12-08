@@ -411,18 +411,11 @@ export const cumulativeMiles: CitedFigure<number> = {
   note: "Cumulative paid autonomous miles (supervised + unsupervised) as of Q2 2026.",
 };
 
-export const cumulativeUnsupervisedMiles: CitedFigure<number> = {
-  value: 1_000_000,
-  source: "https://electrek.co/2026/09/03/tesla-announces-1-million-unsupervised-miles-driven-by-robotaxi/",
-  sourceLabel: "Electrek — Robotaxi passes 1 million unsupervised miles",
-  note: "Announced by VP of AI Ashok Elluswamy at the Cybercab launch event on 2026-09-03 — up from the 380,000 reported at Q2 earnings on 2026-07-22, so roughly 620,000 miles added in six weeks.",
-};
-
 export const robotaxiAutonomousMilesCounter: CitedFigure<number> = {
-  value: 10_167_430,
-  source: "https://x.com/robotaxi/status/2128215858518671511",
-  sourceLabel: "Tesla Robotaxi — autonomous mileage counter, December 2, 2026",
-  note: "Estimated fleet counter shown in Tesla's announcement. The post gives no paid-mile or safety-monitor breakdown.",
+  value: 11_299_656,
+  source: "https://www.tesla.com/robotaxi",
+  sourceLabel: "Tesla Robotaxi counter · Dec. 2026 snapshot",
+  note: "Tesla's public counter estimates fleet mileage at its current pace. See https://www.tesla.com/robotaxi/safety for the methodology.",
 };
 
 export interface QuarterlyMiles {
@@ -740,4 +733,4 @@ export const notDisclosed = [
   "Incidents per mile — NHTSA's ADS reports cover all Tesla autonomous operation while Tesla's mileage figures cover paid miles only, so the two cannot be divided into a rate",
 ];
 
-export const robotaxiLastUpdated = "2026-12-07";
+export const robotaxiLastUpdated = "2026-12-08";

@@ -1,5 +1,4 @@
 import {
-  cumulativeUnsupervisedMiles,
   cybercabFleetCount,
   quarterlyPaidMiles,
   regulatoryActions,
@@ -10,7 +9,7 @@ import {
 import type { RobotaxiIncidentData } from "@/lib/data/nhtsaRobotaxiTypes";
 import type { RobotaxiNewsData } from "@/lib/data/robotaxiNewsTypes";
 import type { TxdmvFleetData } from "@/lib/data/txdmvFleetTypes";
-import { compact, num, Metric } from "@/components/tabs/tesla/robotaxiUi";
+import { compact, num, Metric, SourceLink } from "@/components/tabs/tesla/robotaxiUi";
 import RobotaxiCityTable from "@/components/tabs/tesla/RobotaxiCityTable";
 import RobotaxiFleetChart from "@/components/tabs/tesla/RobotaxiFleetChart";
 import RobotaxiFsdChart from "@/components/tabs/tesla/RobotaxiFsdChart";
@@ -34,11 +33,8 @@ export interface RobotaxiPanelProps {
 // was more than anyone could read — the detail all survives, one disclosure
 // away, and the sections carry counts so you can tell what is inside first.
 //
-// Every figure above the fold is one Tesla or a regulator actually stated.
-// Two things on this page are NOT measurements and both say so where they
-// render: the FSD odometer (a projection between quarterly disclosures) and
-// the revenue model (derived from cited inputs). Neither may leak into a
-// metric tile here.
+// The mileage tiles distinguish the FSD projection from the published
+// Robotaxi fleet estimate. The revenue model uses its own cited inputs.
 export default function RobotaxiPanel({ incidents, news, fleet }: RobotaxiPanelProps) {
   const driverlessCities = robotaxiCities.filter((c) => c.status === "driverless").length;
   const latestQuarter = quarterlyPaidMiles[quarterlyPaidMiles.length - 1];
@@ -81,12 +77,22 @@ export default function RobotaxiPanel({ incidents, news, fleet }: RobotaxiPanelP
         <div className="flex min-w-0 flex-col gap-3">
           <RobotaxiFsdCounter />
 
-          <div className="grid grid-cols-2 gap-3">
-            <Metric
-              label="Unsupervised mi"
-              value={compact(cumulativeUnsupervisedMiles.value)}
-              sub={`Sept. 3 disclosure. Tesla's Dec. 2 fleet counter showed ~${compact(robotaxiAutonomousMilesCounter.value)} autonomous mi (est.).`}
-            />
+          <div className="rounded-lg border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm">
+            <div className="mb-2 flex items-center gap-2">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
+              <h2 className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/55">
+                Autonomous Robotaxi miles (estimated)
+              </h2>
+            </div>
+            <div className="font-mono text-[32px] font-semibold leading-none tracking-tight tabular-nums text-white">
+              {num(robotaxiAutonomousMilesCounter.value)}
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
+              <SourceLink figure={robotaxiAutonomousMilesCounter} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 [&>*:last-child]:col-span-2">
             <Metric
               label="TX fleet"
               value={num(fleetTotal)}
