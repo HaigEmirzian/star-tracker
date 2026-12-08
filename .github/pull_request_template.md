@@ -1,10 +1,10 @@
 ## Change
 
-<!-- Summarize what changed and why. -->
+<!-- Summarize what changed and why. Open as ready for review unless draft status was explicitly requested. -->
 
 ## Visual review
 
-<!-- Required for drafts too. Embed a screenshot from this branch or its preview. Caption what changed and where. For changes without a UI, embed a screenshot of the relevant output or a behavior diagram. If capture is blocked, document the blocker and keep the PR in draft until the visual is added. -->
+<!-- Embed a screenshot from this branch or its preview. Caption what changed and where. For changes without a UI, embed a screenshot of the relevant output or a behavior diagram. If screenshot capture is blocked, provide another useful visual and document the blocker. -->
 
 ## Validation
 
