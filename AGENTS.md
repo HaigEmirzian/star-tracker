@@ -10,9 +10,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Pull request visuals
 
-Every pull request, including drafts, needs a **Visual review** section near the top of its description before it is shared for review.
+Open pull requests as ready for review by default. Use draft status only when explicitly requested. Add a **Visual review** section near the top of every PR description.
 
 - Embed a screenshot of the changed feature rendered from the PR branch or its preview. For UI and data updates, frame the affected card, row, chart, or interaction so the change is readable at a glance. Add a before screenshot when it helps explain the change.
 - Caption each image with what changed and where to find it. For changes without a UI, use a screenshot of the relevant output or a small diagram that shows the behavior change.
 - Use a GitHub attachment or a durable, commit-pinned image. Verify that the image renders in the PR and refresh it when the visible behavior changes.
-- If capture is blocked, keep the PR in draft, record the specific blocker, and add the visual before requesting review. A preview link can accompany the screenshot.
+- If screenshot capture is blocked, include another useful visual, such as a diagram or rendered output, and record the specific blocker in the description. A preview link can accompany the visual.
