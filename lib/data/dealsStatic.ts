@@ -199,6 +199,11 @@ export const dealsRollup = {
   // Included in the existing source list; the text appears in the GPU note.
   colossusBuildout,
   colossusYearEndTarget,
+  colossusTrainingPlan: {
+    value: "On Dec. 5, 2026, Elon Musk said SpaceX is seeking outside compute for Grok inference so it can use unleased Colossus 2 capacity for model training.",
+    source: "https://x.com/elonmusk/status/2129238004443009475",
+    sourceLabel: "Elon Musk – Dec. 5 request for Grok inference capacity",
+  } as CitedFigure<string>,
   colossus2ItPowerForecast,
   colossusCapacityGw: {
     value: 2,

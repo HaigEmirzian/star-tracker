@@ -88,8 +88,7 @@ export default function DealsPanel() {
         Compute Deals
       </h1>
       <p className="max-w-xl text-balance text-lg text-white/60">
-        SpaceX rents out AI compute capacity at its Colossus data center campus in
-        Memphis - here&apos;s who&apos;s renting it, and what it&apos;s worth.
+        SpaceX leases AI compute capacity at its Colossus campus in Memphis. {dealsRollup.colossusTrainingPlan.value}
       </p>
 
       <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-2">
