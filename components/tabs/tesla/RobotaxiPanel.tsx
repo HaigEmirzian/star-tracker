@@ -77,17 +77,17 @@ export default function RobotaxiPanel({ incidents, news, fleet }: RobotaxiPanelP
         <div className="flex min-w-0 flex-col gap-3">
           <RobotaxiFsdCounter />
 
-          <div className="rounded-lg border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm">
+          <div className="rounded-lg border border-amber-300/35 bg-linear-to-br from-amber-400/15 via-amber-400/5 to-transparent p-4 backdrop-blur-sm">
             <div className="mb-2 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" aria-hidden />
-              <h2 className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/55">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" aria-hidden />
+              <h2 className="text-[10px] font-medium uppercase tracking-[0.18em] text-amber-100/85">
                 Autonomous Robotaxi miles (estimated)
               </h2>
             </div>
-            <div className="font-mono text-[32px] font-semibold leading-none tracking-tight tabular-nums text-white">
+            <div className="font-mono text-[32px] font-semibold leading-none tracking-tight tabular-nums text-amber-300">
               {num(robotaxiAutonomousMilesCounter.value)}
             </div>
-            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
+            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 [&>a]:text-amber-100/70 [&>a:hover]:text-amber-50">
               <SourceLink figure={robotaxiAutonomousMilesCounter} />
             </div>
           </div>

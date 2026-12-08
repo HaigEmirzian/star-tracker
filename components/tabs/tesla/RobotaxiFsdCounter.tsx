@@ -40,36 +40,32 @@ export default function RobotaxiFsdCounter() {
   }, []);
 
   return (
-    <div className="rounded-lg border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm">
+    <div className="rounded-lg border border-sky-300/35 bg-linear-to-br from-sky-400/15 via-sky-400/5 to-transparent p-4 backdrop-blur-sm">
       <div className="mb-2 flex items-center gap-2">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
-        <h2 className="text-[10px] font-medium uppercase tracking-[0.18em] text-white/55">
+        <span className="h-1.5 w-1.5 rounded-full bg-sky-300" aria-hidden />
+        <h2 className="text-[10px] font-medium uppercase tracking-[0.18em] text-sky-100/85">
           Cumulative FSD miles (estimated)
         </h2>
       </div>
 
       <div
-        className="font-mono text-[32px] font-semibold leading-none tracking-tight tabular-nums text-white"
+        className="font-mono text-[32px] font-semibold leading-none tracking-tight tabular-nums text-sky-300"
         // The value changes several times a second; announcing every tick would
         // flood a screen reader, so it is exposed as a static figure instead.
         aria-live="off"
       >
-        {miles === null ? (
-          <span className="text-white/25">{fsdMilesAnchor.miles.value.toLocaleString("en-US")}</span>
-        ) : (
-          miles.toLocaleString("en-US")
-        )}
+        {(miles ?? fsdMilesAnchor.miles.value).toLocaleString("en-US")}
       </div>
 
       <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
-        <a href="https://www.tesla.com/fsd/safety" target="_blank" rel="noopener noreferrer" className="text-[10px] text-white/25 underline decoration-white/15 underline-offset-2 hover:text-white/55">Tesla FSD safety counter</a>
+        <a href="https://www.tesla.com/fsd/safety" target="_blank" rel="noopener noreferrer" className="text-[10px] text-sky-100/70 underline decoration-sky-200/25 underline-offset-2 hover:text-sky-50">Tesla FSD safety counter</a>
         {[fsdMilesAnchor.miles, fsdMilesAnchor.milesPerDay].map((figure) => (
           <a
             key={figure.source}
             href={figure.source}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[10px] text-white/25 underline decoration-white/15 underline-offset-2 hover:text-white/55"
+            className="text-[10px] text-sky-100/70 underline decoration-sky-200/25 underline-offset-2 hover:text-sky-50"
           >
             {figure.sourceLabel}
           </a>
