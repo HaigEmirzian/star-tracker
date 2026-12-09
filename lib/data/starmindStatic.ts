@@ -19,7 +19,7 @@ const kyberGalaxyAnnouncement = {
 };
 
 export const starmind = {
-  lastUpdated: "2026-12-01",
+  lastUpdated: "2026-12-08",
   status: "PRE-DEPLOYMENT" as const,
   confirmedDate: "2026-06-24",
   partner: "Nvidia",
@@ -131,11 +131,11 @@ export const starmind = {
       note: "Musk, Aug 2026: the space-optimized Vera Rubin NVL72 system is designed for launch to orbit in Q4 2027 — distinct from the AI1 prototype test targeted for early 2027. NVIDIA reaffirmed a 2027 launch target when it unveiled Kyber Galaxy on December 1.",
     } as CitedFigure<string>,
     significantScaleYear: {
-      value: "2028",
+      value: "2029 (company target)",
       source:
-        "https://www.lightreading.com/satellite/with-nvidia-on-board-spacex-orbital-data-centers-to-hit-significant-scale-in-2028",
-      sourceLabel: "Light Reading — orbital data centers to hit 'significant scale' in 2028",
-      note: "SpaceX/Nvidia expect the orbital data center constellation to reach significant scale in 2028; SpaceX's May 2026 S-1 framed deployment as 'as early as 2028'",
+        "https://www.investing.com/news/transcripts/spacex-at-wells-fargo-tmt-summit-scale-reusability-and-ai-push-93CH-5075153",
+      sourceLabel: "Investing.com — Bret Johnsen at Wells Fargo TMT Summit, December 8, 2026",
+      note: "At the December 8 summit, CFO Bret Johnsen forecast orbital compute in 2028, becoming meaningful in 2029. This updates the earlier 2028 scale forecast. SpaceX's event and replay are at https://ir.spacex.com/events/event-details/2026/Wells-Fargo-10th-Annual-TMT-Summit-2026-_5XyDQC5fT/default.aspx.",
     } as CitedFigure<string>,
   },
   perSatelliteHardware: {
