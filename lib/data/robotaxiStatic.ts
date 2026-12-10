@@ -108,6 +108,11 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
         sourceLabel: "Tesla Robotaxi — Miami Cybercab bookings open, Dec. 10",
       },
       {
+        value: "2026-12-10",
+        source: "https://x.com/robotaxi/status/2131063801030336881",
+        sourceLabel: "Tesla Robotaxi — Miami Cybercab fare, Dec. 10",
+      },
+      {
         value: "2026-12-07",
         source: "https://x.com/robotaxi/status/2130010287076180298",
         sourceLabel: "Tesla Robotaxi — Miami service area expansion, Dec. 7",
@@ -124,7 +129,7 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
       },
     ],
     notes:
-      "Tesla opened public Cybercab bookings in Miami at 11 a.m. Eastern on December 10, the first Cybercab launch outside Texas. The two-seater joined the existing driverless Model Y service, which began July 3. On December 7, Tesla expanded Robotaxi service to Miami Beach and parts of Hialeah, Sweetwater and South Miami. Not a Tesla App estimated about 125 sq mi, up from about 59, and reported that airport terminal pickups and drop-offs were still unavailable. Tesla has not specified how much of the expanded area Cybercab serves.",
+      "Tesla opened public Cybercab bookings in Miami at 11 a.m. Eastern on December 10, the first Cybercab launch outside Texas. That day Tesla confirmed a $5 fare for Cybercab rides in Miami and gave no end date. The two-seater joined the existing driverless Model Y service, which began July 3. On December 7, Tesla expanded Robotaxi service to Miami Beach and parts of Hialeah, Sweetwater and South Miami. Not a Tesla App estimated about 125 sq mi, up from about 59, and reported that airport terminal pickups and drop-offs were still unavailable. Tesla has not specified how much of the expanded area Cybercab serves.",
   },
   {
     id: "orlando",
