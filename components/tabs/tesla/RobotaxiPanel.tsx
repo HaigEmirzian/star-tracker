@@ -2,14 +2,14 @@ import {
   cybercabFleetCount,
   quarterlyPaidMiles,
   regulatoryActions,
-  robotaxiAutonomousMilesCounter,
   robotaxiCities,
   texasFleetCount,
 } from "@/lib/data/robotaxiStatic";
 import type { RobotaxiIncidentData } from "@/lib/data/nhtsaRobotaxiTypes";
 import type { RobotaxiNewsData } from "@/lib/data/robotaxiNewsTypes";
 import type { TxdmvFleetData } from "@/lib/data/txdmvFleetTypes";
-import { compact, num, Metric, SourceLink } from "@/components/tabs/tesla/robotaxiUi";
+import { compact, num, Metric } from "@/components/tabs/tesla/robotaxiUi";
+import RobotaxiAutonomousMilesCounter from "@/components/tabs/tesla/RobotaxiAutonomousMilesCounter";
 import RobotaxiCityTable from "@/components/tabs/tesla/RobotaxiCityTable";
 import RobotaxiFleetChart from "@/components/tabs/tesla/RobotaxiFleetChart";
 import RobotaxiFsdChart from "@/components/tabs/tesla/RobotaxiFsdChart";
@@ -76,21 +76,7 @@ export default function RobotaxiPanel({ incidents, news, fleet }: RobotaxiPanelP
 
         <div className="flex min-w-0 flex-col gap-3">
           <RobotaxiFsdCounter />
-
-          <div className="rounded-lg border border-amber-300/35 bg-linear-to-br from-amber-400/15 via-amber-400/5 to-transparent p-4 backdrop-blur-sm">
-            <div className="mb-2 flex items-center gap-2">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-300" aria-hidden />
-              <h2 className="text-[10px] font-medium uppercase tracking-[0.18em] text-amber-100/85">
-                Autonomous Robotaxi miles (estimated)
-              </h2>
-            </div>
-            <div className="font-mono text-[32px] font-semibold leading-none tracking-tight tabular-nums text-amber-300">
-              {num(robotaxiAutonomousMilesCounter.value)}
-            </div>
-            <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 [&>a]:text-amber-100/70 [&>a:hover]:text-amber-50">
-              <SourceLink figure={robotaxiAutonomousMilesCounter} />
-            </div>
-          </div>
+          <RobotaxiAutonomousMilesCounter />
 
           <div className="grid grid-cols-2 gap-3 [&>*:last-child]:col-span-2">
             <Metric

@@ -1,0 +1,47 @@
+name: Sync Robotaxi mileage
+
+on:
+  schedule:
+    - cron: "13,43 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: robotaxi-mileage
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read Tesla's public counter
+        run: |
+          npm install --prefix "$RUNNER_TEMP/robotaxi-browser" playwright@1.58.2
+          "$RUNNER_TEMP/robotaxi-browser/node_modules/.bin/playwright" install --with-deps chromium
+          cp scripts/read-robotaxi-mileage.mjs "$RUNNER_TEMP/robotaxi-browser/"
+          node "$RUNNER_TEMP/robotaxi-browser/read-robotaxi-mileage.mjs" "$RUNNER_TEMP/robotaxi-mileage.json"
+      - name: Publish the latest reading
+        run: |
+          branch=robotaxi-mileage-data
+          data_dir="$RUNNER_TEMP/robotaxi-mileage-data"
+          if git ls-remote --exit-code origin "refs/heads/$branch"; then
+            git fetch --depth=1 origin "refs/heads/$branch"
+            git worktree add --detach "$data_dir" FETCH_HEAD
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+            git worktree add --detach "$data_dir" HEAD
+            git -C "$data_dir" switch --orphan "$branch"
+          fi
+          printf '%s\n' '{"git":{"deploymentEnabled":false}}' > "$data_dir/vercel.json"
+          cp "$RUNNER_TEMP/robotaxi-mileage.json" "$data_dir/robotaxi-mileage.json"
+          git -C "$data_dir" add robotaxi-mileage.json vercel.json
+          git -C "$data_dir" -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Update Tesla Robotaxi mileage"
+          git -C "$data_dir" push origin "HEAD:refs/heads/$branch"
