@@ -1,0 +1,10 @@
+{
+  "id": "example",
+  "jurisdiction": "Texas",
+  "type": "authorization-roster",
+  "date": "2026-12-01",
+  "added": 12,
+  "total": 1853,
+  "models": [{ "name": "Cybercab", "count": 12 }],
+  "sourceUrl": "https://www.txdmv.gov/AVprogram"
+}

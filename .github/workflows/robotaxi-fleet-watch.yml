@@ -1,0 +1,63 @@
+name: Publish Robotaxi fleet additions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - reports/robotaxi/events/*.json
+  workflow_dispatch:
+    inputs:
+      event_id:
+        description: Merged event ID or example
+        default: example
+        required: true
+        type: string
+      publish:
+        description: Publish a real event to X
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.event_name == 'workflow_dispatch' && !inputs.publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          persist-credentials: false
+      - name: Preview the X post
+        env:
+          EVENT_ID: ${{ inputs.event_id }}
+          STAR_TRACKER_URL: ${{ vars.STAR_TRACKER_URL }}
+        run: node scripts/publish-robotaxi-fleet.mjs
+
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: robotaxi-x
+    concurrency:
+      group: robotaxi-x-publisher
+      queue: max
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Process reviewed additions
+        env:
+          EVENT_ID: ${{ inputs.event_id }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PUBLISH_ON_X: ${{ vars.ROBOTAXI_X_PUBLISH_ENABLED }}
+          STAR_TRACKER_URL: ${{ vars.STAR_TRACKER_URL }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          X_SECRET_WRITER_TOKEN: ${{ secrets.X_SECRET_WRITER_TOKEN }}
+        run: node scripts/publish-robotaxi-fleet.mjs
