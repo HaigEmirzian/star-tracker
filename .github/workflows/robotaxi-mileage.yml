@@ -3,6 +3,11 @@ name: Sync Robotaxi mileage
 on:
   schedule:
     - cron: "13,43 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/robotaxi-mileage.yml
+      - scripts/read-robotaxi-mileage.mjs
   workflow_dispatch:
 
 permissions:

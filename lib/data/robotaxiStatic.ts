@@ -421,11 +421,14 @@ export const cumulativeMiles: CitedFigure<number> = {
   note: "Cumulative paid autonomous miles (supervised + unsupervised) as of Q2 2026.",
 };
 
-export const robotaxiAutonomousMilesCounter: CitedFigure<number> = {
-  value: 11_299_656,
-  source: "https://www.tesla.com/robotaxi",
-  sourceLabel: "Tesla Robotaxi counter · Dec. 2026 snapshot",
-  note: "Tesla's public counter estimates fleet mileage at its current pace. See https://www.tesla.com/robotaxi/safety for the methodology.",
+export const robotaxiAutonomousMilesCounter = {
+  value: 12_077_889,
+  observedAt: "2026-12-11T01:23:29.060Z",
+  // Tesla's displayed estimate rose 39 miles over 14.268 seconds.
+  milesPerSecond: 2.73,
+  source: "https://www.tesla.com/robotaxi/safety",
+  sourceLabel: "Tesla Robotaxi Safety Report",
+  note: "Tesla's public estimate of fleet miles driven autonomously.",
 };
 
 export interface QuarterlyMiles {

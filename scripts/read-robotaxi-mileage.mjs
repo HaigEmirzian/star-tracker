@@ -1,8 +1,18 @@
 import { writeFile } from "node:fs/promises";
+import { setTimeout } from "node:timers/promises";
 import { chromium } from "playwright";
 
 const REPORT_URL = "https://www.tesla.com/robotaxi/safety";
 const COUNTER = "#robotaxi-fsd-distance";
+const SAMPLE_INTERVAL_MS = 15_000;
+
+function parseMiles(text) {
+  const miles = /^\d{1,3}(,\d{3})+$/.test(text) ? Number(text.replaceAll(",", "")) : NaN;
+  if (!Number.isSafeInteger(miles) || miles <= 0) {
+    throw new Error("Tesla's Robotaxi counter did not return a valid mileage.");
+  }
+  return miles;
+}
 
 async function main(outputPath) {
   if (!outputPath) throw new Error("A mileage output path is required.");
@@ -27,13 +37,17 @@ async function main(outputPath) {
       { selector: COUNTER, previous: initial.trim() },
       { timeout: 20_000, polling: 250 },
     );
-    const text = await updated.jsonValue();
-    const miles = Number(text.replaceAll(",", ""));
-    if (!Number.isSafeInteger(miles) || miles <= 0) {
-      throw new Error("Tesla's Robotaxi counter did not return a valid mileage.");
-    }
+    const firstMiles = parseMiles(await updated.jsonValue());
+    const firstAt = Date.now();
+    await setTimeout(SAMPLE_INTERVAL_MS);
 
-    const reading = { miles, observedAt: new Date().toISOString() };
+    const text = (await page.locator(COUNTER).innerText({ timeout: 5_000 })).trim();
+    const miles = parseMiles(text);
+    const sampledAt = Date.now();
+    const milesPerSecond = (miles - firstMiles) / ((sampledAt - firstAt) / 1000);
+    if (milesPerSecond <= 0) throw new Error("Tesla's Robotaxi counter stopped advancing.");
+
+    const reading = { miles, observedAt: new Date(sampledAt).toISOString(), milesPerSecond };
     await writeFile(outputPath, JSON.stringify(reading) + "\n");
     console.log(`Tesla Robotaxi counter: ${text} miles at ${reading.observedAt}`);
   } finally {
