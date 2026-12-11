@@ -1,5 +1,13 @@
+import { robotaxiAutonomousMilesCounter } from "@/lib/data/robotaxiStatic";
+
 const SNAPSHOT_URL =
   "https://raw.githubusercontent.com/HaigEmirzian/star-tracker/robotaxi-mileage-data/robotaxi-mileage.json";
+
+const reviewed = {
+  miles: robotaxiAutonomousMilesCounter.value,
+  observedAt: robotaxiAutonomousMilesCounter.observedAt,
+  milesPerSecond: robotaxiAutonomousMilesCounter.milesPerSecond,
+};
 
 export async function GET() {
   try {
@@ -17,7 +25,8 @@ export async function GET() {
         Number.isSafeInteger(miles) &&
         miles > 0 &&
         Number.isFinite(observedMs) &&
-        observedMs <= Date.now()
+        observedMs <= Date.now() &&
+        observedMs >= Date.parse(reviewed.observedAt)
       ) {
         const rate =
           typeof milesPerSecond === "number" && Number.isFinite(milesPerSecond) && milesPerSecond > 0
@@ -27,8 +36,8 @@ export async function GET() {
       }
     }
   } catch {
-    // Keep the most recent reading already shown on the dashboard.
+    // When the collector is blocked, serve the reviewed Tesla reading below.
   }
 
-  return Response.json({ error: "Robotaxi mileage is temporarily unavailable." }, { status: 503 });
+  return Response.json(reviewed);
 }
