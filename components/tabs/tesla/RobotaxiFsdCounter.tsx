@@ -6,8 +6,7 @@ import { fsdMilesAnchor } from "@/lib/data/robotaxiStatic";
 // A ticking cumulative-FSD-miles odometer, in the spirit of the one Tesla runs
 // on its own FSD page.
 //
-// HONESTY CONTRACT — this is the only number on the panel that moves on its
-// own, and it is a PROJECTION, not a measurement:
+// The ticking FSD count is a projection:
 //   - the anchor is a dated observation of Tesla's public counter,
 //   - the rate is a recent measured counter delta,
 //   - the value between them is ours, and the card says so on screen.

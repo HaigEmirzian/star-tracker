@@ -8,8 +8,9 @@ export async function GET() {
       signal: AbortSignal.timeout(5_000),
     });
     if (response.ok) {
-      const snapshot: { miles?: unknown; observedAt?: unknown } | null = await response.json();
-      const { miles, observedAt } = snapshot ?? {};
+      const snapshot: { miles?: unknown; observedAt?: unknown; milesPerSecond?: unknown } | null =
+        await response.json();
+      const { miles, observedAt, milesPerSecond } = snapshot ?? {};
       const observedMs = typeof observedAt === "string" ? Date.parse(observedAt) : NaN;
       if (
         typeof miles === "number" &&
@@ -18,7 +19,11 @@ export async function GET() {
         Number.isFinite(observedMs) &&
         observedMs <= Date.now()
       ) {
-        return Response.json({ miles, observedAt });
+        const rate =
+          typeof milesPerSecond === "number" && Number.isFinite(milesPerSecond) && milesPerSecond > 0
+            ? milesPerSecond
+            : undefined;
+        return Response.json({ miles, observedAt, milesPerSecond: rate });
       }
     }
   } catch {
