@@ -61,3 +61,4 @@ Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new) �
 ## Subprojects
 
 - [SEC EDGAR monitor](./sec-edgar-monitor/monitor.py) — run this standalone Python script to open setup, enter your email and SMTP app password, and start monitoring Tesla and SpaceX filings. Requires Python 3.9+ with tkinter; no additional packages. Keep the window open and PC awake. Filing history and logs are saved in `state/` beside the script.
+- [Robotaxi Tracker](./reports/robotaxi/README.md) — track verified Tesla Robotaxi fleet additions and publish reviewed findings to X.
