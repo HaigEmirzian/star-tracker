@@ -25,7 +25,6 @@ def fetch_ipa() -> Path:
             "ipatool", "download",
             "--app-id", "582007913",
             "--platform", "iphone",
-            "--purchase",
             "--output", str(output),
         ],
         check=True,

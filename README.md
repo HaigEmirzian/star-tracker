@@ -61,3 +61,50 @@ Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new) â
 ## Subprojects
 
 - [SEC EDGAR monitor](./sec-edgar-monitor/monitor.py) â€” run this standalone Python script to open setup, enter your email and SMTP app password, and start monitoring Tesla and SpaceX filings. Requires Python 3.9+ with tkinter; no additional packages. Keep the window open and PC awake. Filing history and logs are saved in `state/` beside the script.
+
+### Tesla and Robotaxi iOS update diffs
+
+The [Tesla](./ios-updates/tesla_app_version_diff.py) and
+[Robotaxi](./ios-updates/robotaxi_app_version_diff.py) scripts check the current
+US App Store version and download the corresponding iPhone IPA. The goal is to
+compare consecutive releases of each app and identify what was added, removed,
+or changed in the shipped code and resources.
+
+**macOS (Terminal or VS Code):** Install `ipatool` with
+[Homebrew](https://formulae.brew.sh/formula/ipatool).
+
+```bash
+brew install ipatool
+ipatool --version
+```
+
+**Windows (Git Bash):** Download the Windows build from the
+[ipatool releases](https://github.com/majd/ipatool/releases) and put
+`ipatool.exe` in a folder on your `PATH`. If Git Bash cannot find it, add the
+installation folder for the current terminal. Adjust the path if you installed
+it elsewhere.
+
+```bash
+export PATH="$HOME/AppData/Local/Programs/ipatool:$PATH"
+ipatool --version
+```
+
+**Both platforms:** Run these commands from the repository root. Sign in with
+your Apple Account the first time. On Windows, choose a local keychain
+passphrase when prompted.
+
+```bash
+ipatool auth login
+mkdir -p ios-updates/ipas
+ipatool download --app-id 582007913 --platform iphone --output ios-updates/ipas/Tesla.ipa
+ipatool download --app-id 6744257048 --platform iphone --output ios-updates/ipas/Robotaxi.ipa
+```
+
+The downloads use fixed filenames. Before fetching the next release, archive
+each previous IPA with its app version and build number in the filename. Keep
+the archives local. To review an update, unpack the old and new IPAs into
+separate folders and compare the same app across versions. Look for changes in
+the shipped executables, frameworks, configuration, and resources. Separate
+signature and packaging changes from changes to app content. An IPA contains
+compiled code, so describe findings in terms of the artifacts that changed and
+use runtime evidence when confirming whether a feature is active.
