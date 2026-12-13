@@ -28,6 +28,9 @@
 *.pem
 /.claude/
 
+# Downloaded iOS app packages
+*.ipa
+
 # debug
 npm-debug.log*
 yarn-debug.log*
