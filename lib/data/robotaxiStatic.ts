@@ -422,10 +422,10 @@ export const cumulativeMiles: CitedFigure<number> = {
 };
 
 export const robotaxiAutonomousMilesCounter = {
-  value: 12_225_740,
-  observedAt: "2026-12-11T16:40:42.130Z",
-  // Tesla's displayed estimate rose 39 miles over 14.700 seconds.
-  milesPerSecond: 2.65,
+  value: 14_372_856,
+  observedAt: "2026-12-14T23:25:10.300Z",
+  // Tesla displayed 14,372,793 at 23:24:55.400 UTC on Dec. 14 and rose 63 miles over 14.900 seconds.
+  milesPerSecond: 4.23,
   source: "https://www.tesla.com/robotaxi/safety",
   sourceLabel: "Tesla Robotaxi Safety Report",
   note: "Tesla's public estimate of fleet miles driven autonomously.",
