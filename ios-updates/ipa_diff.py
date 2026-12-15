@@ -35,6 +35,16 @@ MEDIA_PREVIEW_LIMIT = 12
 BUILD_OS_KEY = "BuildMachineOSBuild"
 BUILD_FIELDS = {BUILD_OS_KEY, "CFBundleShortVersionString", "CFBundleVersion", "GITHash", "TSLA_BUILT_TIME"}
 TEXT_ERRORS = (ValueError, plistlib.InvalidFileException, TypeError, ExpatError)
+STRINGS_TRIVIA = r"(?:\s|//[^\r\n]*|/\*[\s\S]*?\*/)*"
+STRINGS_CHARACTERS = r'(?:[^"\\]|\\[\s\S])*'
+STRINGS_TRIVIA_PATTERN = re.compile(STRINGS_TRIVIA)
+STRINGS_ENTRY_PATTERN = re.compile(
+    rf'"(?P<key>{STRINGS_CHARACTERS})"{STRINGS_TRIVIA}'
+    rf'(?:={STRINGS_TRIVIA}"{STRINGS_CHARACTERS}"{STRINGS_TRIVIA})?;'
+)
+STRINGS_ESCAPE_PATTERN = re.compile(r"\\(?:[Uu]([0-9a-fA-F]{4})|([0-7]{1,3})|(\r\n|[\s\S]))")
+STRINGS_ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "b": "\b", "f": "\f", "a": "\a",
+                   "v": "\v", "\n": "", "\r": "", "\r\n": ""}
 
 
 def number_parts(value):
@@ -130,6 +140,46 @@ def small_file(archive, entry):
     return archive.read(entry.name)
 
 
+def decode_strings_text(data):
+    encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+    return data.decode(encoding)
+
+
+def decode_strings_escape(match):
+    unicode_hex, octal, character = match.groups()
+    if unicode_hex is not None:
+        return chr(int(unicode_hex, 16))
+    if octal is not None:
+        return chr(int(octal, 8))
+    return STRINGS_ESCAPES.get(character, character)
+
+
+def strings_keys(archive, entry):
+    if entry is None:
+        return set()
+    data = small_file(archive, entry)
+    try:
+        value = plistlib.loads(data)
+    except plistlib.InvalidFileException:
+        text = decode_strings_text(data)
+    else:
+        if not isinstance(value, dict):
+            raise ValueError("expected a string table dictionary")
+        return set(value)
+
+    keys = set()
+    position = STRINGS_TRIVIA_PATTERN.match(text).end()
+    while position < len(text):
+        match = STRINGS_ENTRY_PATTERN.match(text, position)
+        if match is None:
+            raise ValueError("invalid plaintext string table entry")
+        key = STRINGS_ESCAPE_PATTERN.sub(decode_strings_escape, match["key"])
+        # Apple Unicode escapes can represent supplementary characters as surrogate pairs.
+        keys.add(key.encode("utf-16le", errors="surrogatepass").decode("utf-16le", errors="replace"))
+        position = STRINGS_TRIVIA_PATTERN.match(text, match.end()).end()
+    return keys
+
+
 def readable(archive, entry, suffix):
     if entry is None:
         return []
@@ -142,8 +192,7 @@ def readable(archive, entry, suffix):
         try:
             value = pformat(plistlib.loads(data), sort_dicts=True, width=100)
         except plistlib.InvalidFileException:
-            encoding = "utf-16" if data.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
-            value = data.decode(encoding)
+            value = decode_strings_text(data)
     return value.splitlines()
 
 
@@ -196,17 +245,16 @@ def english_string_additions(previous, current, changes):
     keys = defaultdict(set)
     for status, path, old_entry, new_entry in changes:
         file = PurePosixPath(path)
-        if (status == "Removed" or file.suffix != ".strings" or
+        if (status == "Removed" or file.suffix.lower() != ".strings" or
                 file.parent.name not in {"en.lproj", "en-US.lproj", "English.lproj"}):
             continue
         try:
-            new = plistlib.loads(small_file(current, new_entry))
-            old = plistlib.loads(small_file(previous, old_entry)) if old_entry else {}
+            new = strings_keys(current, new_entry)
+            old = strings_keys(previous, old_entry)
         except TEXT_ERRORS:
             continue
-        if isinstance(old, dict) and isinstance(new, dict):
-            for key in new.keys() - old.keys():
-                keys[key.split("_", 1)[0]].add(key)
+        for key in new - old:
+            keys[key.split("_", 1)[0]].add(key)
     return keys
 
 

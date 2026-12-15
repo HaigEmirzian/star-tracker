@@ -152,12 +152,16 @@ IPA with the previous distinct build and uploads an encrypted Markdown and
 media bundle. App Store IDs that resolve to the same version and build are
 skipped. The workflow downloads the comparison IPAs from Apple and keeps them
 in the runner's temporary directory. Its cache holds only the last check's
-version IDs and build numbers. If the cache expires, the next check can
-regenerate the latest comparison from Apple's history.
+version IDs and build numbers. When Apple lists a newer ID before serving its
+IPA, the next scheduled check retries the download. If the cache expires, the
+next check can regenerate the latest comparison from Apple's history.
 
-Add the secrets in **Settings → Secrets and variables → Actions → New
-repository secret**. The GitHub CLI commands below set the same repository
-secrets.
+In **Settings → Environments**, create `ios-app-reports`. Under **Deployment
+branches and tags**, choose **Selected branches and tags** and add a **Branch**
+rule for `main`. Add the three values under that environment's **Environment
+secrets**. If you previously added them as repository secrets, remove those
+copies after setting the environment secrets so jobs outside the environment
+cannot access them.
 
 To prepare the workflow, sign into
 `ipatool` with an Apple Account that has acquired both free apps. Use a
@@ -175,9 +179,9 @@ for file in cookies anisette-v4 kbsync-v1; do
   fi
 done
 set -o pipefail
-tar -czf - -C "$ipatool_state_dir" "${session_files[@]}" | base64 | tr -d '\n\r' | gh secret set IPATOOL_STATE_B64
-gh secret set IPATOOL_KEYCHAIN_PASSPHRASE
-gh secret set IOS_IPA_REPORT_PASSPHRASE
+tar -czf - -C "$ipatool_state_dir" "${session_files[@]}" | base64 | tr -d '\n\r' | gh secret set IPATOOL_STATE_B64 --env ios-app-reports
+gh secret set IPATOOL_KEYCHAIN_PASSPHRASE --env ios-app-reports
+gh secret set IOS_IPA_REPORT_PASSPHRASE --env ios-app-reports
 ```
 
 Use the `ipatool` keychain passphrase for the second secret and a separate

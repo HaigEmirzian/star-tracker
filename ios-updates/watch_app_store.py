@@ -67,7 +67,7 @@ def download_release(app, destination, external_id=None):
 def check_app(app, state_path, report_dir):
     state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     history = list_versions(app)
-    if history == state.get("history"):
+    if history == state.get("history") and state.get("current_id") == history[-1]:
         print(f"{app.APP_NAME}: no new App Store build IDs.")
         return
 
@@ -77,6 +77,8 @@ def check_app(app, state_path, report_dir):
         build = [new.version, new.build]
         if current_id not in history:
             raise ValueError("App Store history changed during the check. Retry the comparison.")
+        if current_id != history[-1]:
+            print(f"{app.APP_NAME}: the App Store lists a newer ID than it currently serves. The next check will retry.")
         if build != state.get("build"):
             # Multiple Store IDs can point to the exact same version and build.
             for external_id in reversed(history[:history.index(current_id)]):
@@ -95,7 +97,8 @@ def check_app(app, state_path, report_dir):
                   f"{new.version} ({new.build}).")
 
     state_path.parent.mkdir(parents=True, exist_ok=True)
-    state_path.write_text(json.dumps({"history": history, "build": build}), encoding="utf-8")
+    state_path.write_text(json.dumps({"history": history, "build": build, "current_id": current_id}),
+                          encoding="utf-8")
 
 
 def main():
