@@ -510,17 +510,6 @@ def releases_for(ipa_dir, bundle_id):
     return releases
 
 
-def lookup_app_version(app_name, app_id, *, bundle_id=None) -> str:
-    """Look up the current iOS version in the US App Store."""
-    url = f"https://itunes.apple.com/lookup?id={app_id}&country=us"
-    response = subprocess.check_output(["curl", "-qfsS", "--max-time", "15", url], text=True)
-    field, expected = ("bundleId", bundle_id) if bundle_id else ("trackId", int(app_id))
-    for app in json.loads(response).get("results", []):
-        if app.get(field) == expected and app.get("version"):
-            return app["version"]
-    raise ValueError(f"Apple's lookup did not return a {app_name} app version.")
-
-
 def download_ipa(app_name, app_id, bundle_id, ipa_dir=ROOT / "ipas"):
     existing = {release.order: release for release in releases_for(ipa_dir, bundle_id)}
     ipa_dir.mkdir(parents=True, exist_ok=True)
@@ -557,11 +546,6 @@ def app_lock(ipa_dir, app_name):
         yield
     finally:
         lock.rmdir()
-
-
-def fetch_app_ipa(app_name, app_id, bundle_id, ipa_dir=ROOT / "ipas") -> Path:
-    with app_lock(ipa_dir, app_name):
-        return download_ipa(app_name, app_id, bundle_id, ipa_dir)
 
 
 def main(app_name, app_id, bundle_id):
