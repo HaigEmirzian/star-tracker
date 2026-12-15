@@ -153,13 +153,13 @@ that changed and use runtime evidence to confirm whether a feature is active.
 #### Scheduled GitHub Actions reports
 
 The [iOS app update workflow](./.github/workflows/ios-app-diffs.yml) checks the
-US App Store IPA platforms at the top of every hour on GitHub-hosted runners.
-Tesla and Robotaxi use separate jobs and checkpoints for iPhone, iPad, Apple
-Watch, Apple Vision Pro, and Apple TV. A platform that Apple explicitly lists
-as having no standalone package produces no report. Bundled companion apps,
-including Tesla's Apple Watch app, are also checked inside their parent IPA.
-Devices that run a compatible iPad app may share that package. Native macOS
-`.pkg` packages and Android releases are outside the IPA workflow.
+US App Store iPhone and iPad IPAs at the top of every hour on GitHub-hosted
+runners. Tesla and Robotaxi use separate jobs and checkpoints for each of
+those platforms. Bundled companion apps, including Tesla's Apple Watch app,
+are checked inside their parent IPA. Devices that run a compatible iPad app
+may share that package. The scheduled matrix includes platforms with a
+confirmed downloadable IPA. Native macOS `.pkg` packages and Android releases
+are outside the IPA workflow.
 
 Once a checkpoint exists, each job reports every distinct build that Apple
 has started serving since that checkpoint. App Store IDs that point to the
@@ -198,8 +198,8 @@ gh secret set IOS_IPA_REPORT_PASSPHRASE --env ios-app-reports
 ```
 
 Use the `ipatool` keychain passphrase for the second secret and a separate
-strong passphrase for the third. Run **iOS app update reports** manually from
-the Actions tab to verify both jobs, then enable the schedule with
+strong passphrase for the third. Run **Tesla and Robotaxi App Updates**
+manually from the Actions tab to verify the jobs, then enable the schedule with
 `gh variable set IOS_IPA_WATCH_ENABLED --body true`. If Apple asks you to sign
 in again, refresh the saved session and replace `IPATOOL_STATE_B64`.
 

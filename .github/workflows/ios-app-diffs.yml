@@ -1,4 +1,4 @@
-name: iOS app update reports
+name: Tesla and Robotaxi App Updates
 
 on:
   schedule:
@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         app: ${{ fromJSON(inputs.app == 'Tesla' && '["Tesla"]' || inputs.app == 'Robotaxi' && '["Robotaxi"]' || '["Tesla","Robotaxi"]') }}
-        platform: [iphone, ipad, watchos, visionos, appletv]
+        platform: [iphone, ipad]
     concurrency:
       group: ipa-diff-${{ matrix.app }}-${{ matrix.platform }}
       cancel-in-progress: false
