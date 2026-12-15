@@ -146,7 +146,7 @@ that changed and use runtime evidence to confirm whether a feature is active.
 #### Scheduled GitHub Actions reports
 
 The [iOS app update workflow](./.github/workflows/ios-app-diffs.yml) checks the
-US iPhone versions hourly at minute 23 on GitHub-hosted runners. Tesla and
+US iPhone versions at the top of every hour on GitHub-hosted runners. Tesla and
 Robotaxi run as separate jobs. On a new build, each job compares the latest
 IPA with the previous distinct build and uploads an encrypted Markdown and
 media bundle. App Store IDs that resolve to the same version and build are
