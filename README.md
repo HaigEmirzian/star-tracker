@@ -65,8 +65,8 @@ Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new) â
 ### Tesla and Robotaxi iOS update diffs
 
 The [Tesla](./ios-updates/tesla_app_version_diff.py) and
-[Robotaxi](./ios-updates/robotaxi_app_version_diff.py) scripts check the current
-US App Store version and download the corresponding iPhone IPA. The goal is to
+[Robotaxi](./ios-updates/robotaxi_app_version_diff.py) scripts download the
+current iPhone IPA and compare it with the local baseline. The goal is to
 compare consecutive releases of each app and identify what was added, removed,
 or changed in the shipped code and resources.
 
@@ -89,22 +89,40 @@ export PATH="$HOME/AppData/Local/Programs/ipatool:$PATH"
 ipatool --version
 ```
 
-**Both platforms:** Run these commands from the repository root. Sign in with
-your Apple Account the first time. On Windows, choose a local keychain
-passphrase when prompted.
+On either platform, sign in with your Apple Account the first time. On Windows,
+choose a local keychain passphrase when prompted. Run the scripts from the
+repository root with Python 3.9 or later.
 
 ```bash
 ipatool auth login
+python3 ios-updates/tesla_app_version_diff.py
+python3 ios-updates/robotaxi_app_version_diff.py
+```
+
+In Windows Git Bash, use `py -3` if that's how you launch Python. New packages
+use `App_version_bBuild.ipa` names, for example `Robotaxi_26.12.0_b7830.ipa`.
+The scripts read version and build from `Info.plist`, so manually named IPAs
+also work. Version parts are compared as integers, so `1.10.0` follows `1.9.0`.
+For the same version, a higher build number is a newer release.
+
+Use `--local` to compare the two newest local releases for the selected app
+without downloading. The report in `ios-updates/reports/` summarizes changes
+by component, shows decoded configuration and localization diffs when
+available, and includes SHA-256 hashes for every added, removed, or changed
+file. Signing and distribution changes have their own row in the summary.
+
+Both IPAs are kept by default. Add `--delete-old` to permanently delete the
+older IPA in the comparison after the finished report is saved. If report
+generation fails, both IPAs stay available for a retry with `--local`.
+
+For a manual download, use the commands below when the named output paths are
+free. Keep two different releases in `ios-updates/ipas` to run a local diff.
+
+```bash
 mkdir -p ios-updates/ipas
 ipatool download --app-id 582007913 --platform iphone --output ios-updates/ipas/Tesla.ipa
 ipatool download --app-id 6744257048 --platform iphone --output ios-updates/ipas/Robotaxi.ipa
 ```
 
-The downloads use fixed filenames. Before fetching the next release, archive
-each previous IPA with its app version and build number in the filename. Keep
-the archives local. To review an update, unpack the old and new IPAs into
-separate folders and compare the same app across versions. Look for changes in
-the shipped executables, frameworks, configuration, and resources. Separate
-signature and packaging changes from changes to app content. An IPA contains
-compiled code, so describe findings in terms of the artifacts that changed and
-use runtime evidence when confirming whether a feature is active.
+An IPA contains compiled code. Describe findings in terms of the artifacts
+that changed and use runtime evidence to confirm whether a feature is active.

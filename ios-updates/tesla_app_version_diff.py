@@ -2,36 +2,31 @@ import json
 from pathlib import Path
 import subprocess
 
+from ipa_diff import app_lock, download_ipa, main
+
+
+APP_NAME = "Tesla"
+APP_ID = "582007913"
+BUNDLE_ID = "com.teslamotors.TeslaApp"
 
 def get_app_version() -> str:
     """Return the current Tesla iOS version in the US App Store."""
-    url = "https://itunes.apple.com/lookup?id=582007913&country=us"
+    url = f"https://itunes.apple.com/lookup?id={APP_ID}&country=us"
     response = subprocess.check_output(
         ["curl", "-qfsS", "--max-time", "15", url],
         text=True,
     )
     for app in json.loads(response).get("results", []):
-        if app.get("bundleId") == "com.teslamotors.TeslaApp" and app.get("version"):
+        if app.get("bundleId") == BUNDLE_ID and app.get("version"):
             return app["version"]
     raise ValueError("Apple's lookup did not return a Tesla app version.")
 
 
 def fetch_ipa() -> Path:
-    output = Path(__file__).resolve().parent / "ipas" / "Tesla.ipa"
-    output.parent.mkdir(parents=True, exist_ok=True)
+    ipa_dir = Path(__file__).resolve().parent / "ipas"
+    with app_lock(ipa_dir, APP_NAME):
+        return download_ipa(APP_NAME, APP_ID, BUNDLE_ID, ipa_dir)
 
-    subprocess.run(
-        [
-            "ipatool", "download",
-            "--app-id", "582007913",
-            "--platform", "iphone",
-            "--output", str(output),
-        ],
-        check=True,
-    )
-    return output
 
 if __name__ == "__main__":
-    print(get_app_version())
-    fetch_ipa()
-    
+    main(APP_NAME, APP_ID, BUNDLE_ID)

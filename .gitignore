@@ -30,6 +30,10 @@
 
 # Downloaded iOS app packages
 *.ipa
+/ios-updates/__pycache__/
+/ios-updates/ipas/.*.lock/
+/ios-updates/ipas/.download-*/
+/ios-updates/reports/
 
 # debug
 npm-debug.log*
