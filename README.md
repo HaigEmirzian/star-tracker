@@ -106,10 +106,13 @@ also work. Version parts are compared as integers, so `1.10.0` follows `1.9.0`.
 For the same version, a higher build number is a newer release.
 
 Use `--local` to compare the two newest local releases for the selected app
-without downloading. The report in `ios-updates/reports/` summarizes changes
-by component, shows decoded configuration and localization diffs when
-available, and includes SHA-256 hashes for every added, removed, or changed
-file. Signing and distribution changes have their own row in the summary.
+without downloading. The report in `ios-updates/reports/` starts with a brief
+covering app components, main app settings, new English string keys, and asset
+groups. Plists whose only decoded change is `BuildMachineOSBuild` share one
+expandable entry per OS build transition. The component totals and full
+inventory still include those files, with SHA-256 hashes for every added,
+removed, or modified file. Signing and distribution changes have their own row
+in the summary.
 To see syntax highlighting, open the report in VS Code's Markdown Preview
 (`Ctrl+Shift+V` on Windows or `Cmd+Shift+V` on macOS). Expand a file under
 **Configuration and localization details** to see its added (`+`) and removed

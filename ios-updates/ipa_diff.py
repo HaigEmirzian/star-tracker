@@ -1,7 +1,7 @@
 """Download and compare App Store IPAs using only the Python standard library."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 from dataclasses import dataclass
 import difflib
@@ -23,6 +23,10 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parent
 BLOCK_SIZE = 1024 * 1024
 TEXT_SUFFIXES = {".json", ".plist", ".strings", ".stringsdict", ".xcprivacy"}
+ASSET_SUFFIXES = {".car", ".jpg", ".mp4", ".pak", ".png", ".svg", ".webp"}
+BUILD_OS_KEY = "BuildMachineOSBuild"
+BUILD_FIELDS = {BUILD_OS_KEY, "CFBundleShortVersionString", "CFBundleVersion", "GITHash", "TSLA_BUILT_TIME"}
+TEXT_ERRORS = (ValueError, plistlib.InvalidFileException, TypeError, ExpatError)
 
 
 def number_parts(value):
@@ -112,12 +116,16 @@ def compare(before, after):
             yield "Modified", path, old, new
 
 
+def small_file(archive, entry):
+    if entry.size > BLOCK_SIZE:
+        raise ValueError("file exceeds the 1 MiB text diff limit")
+    return archive.read(entry.name)
+
+
 def readable(archive, entry, suffix):
     if entry is None:
         return []
-    if entry.size > BLOCK_SIZE:
-        raise ValueError("file exceeds the 1 MiB text diff limit")
-    data = archive.read(entry.name)
+    data = small_file(archive, entry)
     if suffix in {".plist", ".stringsdict", ".xcprivacy"} or data.startswith(b"bplist00"):
         value = pformat(plistlib.loads(data), sort_dicts=True, width=100)
     elif suffix == ".json":
@@ -139,6 +147,130 @@ def entry_cell(entry):
     return f"{entry.size:,} B · <code>{entry.digest}</code>" if entry else ""
 
 
+def codes(items):
+    return ", ".join(f"<code>{cell(item)}</code>" for item in items)
+
+
+def changed_keys(old, new):
+    return {key for key in old.keys() | new.keys()
+            if key not in old or key not in new or old[key] != new[key]
+            or type(old[key]) is not type(new[key])}
+
+
+def scan_plists(previous, current, changes):
+    build_os = defaultdict(list)
+    app_info = ({}, {})
+    for status, path, old_entry, new_entry in changes:
+        if status != "Modified" or not path.lower().endswith(".plist"):
+            continue
+        if component(path) == "Signing and distribution":
+            continue
+        try:
+            old = plistlib.loads(small_file(previous, old_entry))
+            new = plistlib.loads(small_file(current, new_entry))
+        except TEXT_ERRORS:
+            continue
+        if not isinstance(old, dict) or not isinstance(new, dict):
+            continue
+        if path == "App/Info.plist":
+            app_info = old, new
+        old_fields = {key: value for key, value in old.items() if key != BUILD_OS_KEY}
+        new_fields = {key: value for key, value in new.items() if key != BUILD_OS_KEY}
+        if (BUILD_OS_KEY in changed_keys(old, new) and
+                plistlib.dumps(old_fields, fmt=plistlib.FMT_BINARY) ==
+                plistlib.dumps(new_fields, fmt=plistlib.FMT_BINARY)):
+            transition = (old.get(BUILD_OS_KEY, "(absent)"), new.get(BUILD_OS_KEY, "(absent)"))
+            build_os[tuple(map(str, transition))].append(path)
+    return app_info, build_os
+
+
+def english_string_additions(previous, current, changes):
+    keys = defaultdict(set)
+    for status, path, old_entry, new_entry in changes:
+        file = PurePosixPath(path)
+        if (status == "Removed" or file.suffix != ".strings" or
+                file.parent.name not in {"en.lproj", "en-US.lproj", "English.lproj"}):
+            continue
+        try:
+            new = plistlib.loads(small_file(current, new_entry))
+            old = plistlib.loads(small_file(previous, old_entry)) if old_entry else {}
+        except TEXT_ERRORS:
+            continue
+        if isinstance(old, dict) and isinstance(new, dict):
+            for key in new.keys() - old.keys():
+                keys[key.split("_", 1)[0]].add(key)
+    return keys
+
+
+def config_summary(key, old, new):
+    if key not in new:
+        return f"{codes([key])} removed"
+    if key not in old:
+        return f"{codes([key])} added"
+    before, after = old[key], new[key]
+    if (isinstance(before, list) and isinstance(after, list) and
+            all(isinstance(value, str) for value in before + after)):
+        added = sorted(set(after) - set(before))
+        removed = sorted(set(before) - set(after))
+        edits = [*(f"+{value}" for value in added), *(f"−{value}" for value in removed)]
+        if 0 < len(edits) <= 5 and all(len(value) <= 40 for value in edits):
+            return f"{codes([key])} ({codes(edits)})"
+    return f"{codes([key])} changed"
+
+
+def brief(previous, current, changes, app_info, build_os, old_bundles, new_bundles, counts):
+    lines = ["## Highlights", ""]
+    old_info, new_info = app_info
+    old_exe, new_exe = (info.get("CFBundleExecutable") for info in app_info)
+    if old_exe and new_exe and old_exe != new_exe:
+        lines.append(f"- **Main executable changed name.** {codes([old_exe])} → {codes([new_exe])}.")
+    for label, bundles in (("Added components", new_bundles - old_bundles),
+                           ("Removed components", old_bundles - new_bundles)):
+        if bundles:
+            lines.append(f"- **{label}.** {codes(sorted(bundles))}.")
+
+    config = sorted((key for key in changed_keys(old_info, new_info) - BUILD_FIELDS
+                     if key != "CFBundleExecutable" and not key.startswith("DT")),
+                    key=lambda key: (key.startswith("NS") and key in old_info and key in new_info, key))
+    if config:
+        fields = [config_summary(key, old_info, new_info) for key in config[:5]]
+        remaining = f" and {len(config) - 5} other keys" if len(config) > 5 else ""
+        lines.append(f"- **Main app configuration.** {', '.join(fields)}{remaining}. See <code>App/Info.plist</code>.")
+
+    translations = english_string_additions(previous, current, changes)
+    if translations:
+        lines.append("- **New English string keys.**")
+        groups = sorted(translations.items(), key=lambda item: (-len(item[1]), item[0]))[:3]
+        for prefix, keys in groups:
+            lines.append(f"  - {len(keys):,} under {codes([prefix])}, "
+                         f"including {codes(sorted(keys)[:3])}.")
+
+    assets = defaultdict(list)
+    for status, name, _, _ in changes:
+        file = PurePosixPath(name)
+        if status == "Added" and file.suffix.lower() in ASSET_SUFFIXES and component(name) != "Signing and distribution":
+            assets[str(file.parent)].append(file.name)
+    if assets:
+        lines.extend(["- **New asset groups.**"])
+        for directory, files in sorted(assets.items(), key=lambda item: (-len(item[1]), item[0]))[:4]:
+            count = len(files)
+            noun = "file" if count == 1 else "files"
+            lines.append(f"  - {codes([directory])} · {count:,} {noun}, including {codes(sorted(files)[:2])}.")
+
+    binaries = [name for status, name, _, _ in changes if status == "Modified"
+                and name in {f"App/{new_exe}", "App/main.jsbundle"}]
+    if binaries:
+        lines.append(f"- **Binary contents changed.** {codes(binaries)}. See the file inventory for hashes.")
+    if len(lines) == 2:
+        lines.append("See the component summary and file inventory for this comparison.")
+
+    noise_count = sum(map(len, build_os.values()))
+    signing_count = sum(count for (group, _), count in counts.items() if group == "Signing and distribution")
+    lines.extend(["", f"**Build and packaging changes.** Plists changed only in `{BUILD_OS_KEY}`: "
+                  f"{noise_count:,}. Signing and distribution files changed: {signing_count:,}.", ""])
+    return lines
+
+
 def archive_identity(path):
     stat = path.stat()
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
@@ -153,16 +285,14 @@ def write_report(old, new, app_name, path):
         bundle_suffixes = (".app", ".appex", ".framework", ".bundle")
         old_bundles = {group for name in before if (group := component(name)).endswith(bundle_suffixes)}
         new_bundles = {group for name in after if (group := component(name)).endswith(bundle_suffixes)}
+        app_info, build_os = scan_plists(previous, current, changes)
+        grouped_plists = {name for names in build_os.values() for name in names}
         lines = [
             f"# {app_name} {old.version} (build {old.build}) → {new.version} (build {new.build})",
             "", f"Bundle ID <code>{cell(new.bundle_id)}</code>", "",
             f"Compared {len(before):,} files with {len(after):,} files.", "",
         ]
-        for label, bundles in (("Added components", new_bundles - old_bundles),
-                               ("Removed components", old_bundles - new_bundles)):
-            if bundles:
-                names = ", ".join(f"<code>{cell(bundle)}</code>" for bundle in sorted(bundles))
-                lines.extend([f"**{label}** {names}", ""])
+        lines.extend(brief(previous, current, changes, app_info, build_os, old_bundles, new_bundles, counts))
         lines.extend([
             "## Changes by component", "",
             "| Component | Added | Removed | Modified |", "| --- | ---: | ---: | ---: |",
@@ -180,7 +310,8 @@ def write_report(old, new, app_name, path):
         details_count = 0
         for status, name, old_entry, new_entry in changes:
             suffix = PurePosixPath(name).suffix.lower()
-            if suffix not in TEXT_SUFFIXES or component(name) == "Signing and distribution":
+            if (suffix not in TEXT_SUFFIXES or name in grouped_plists or
+                    component(name) == "Signing and distribution"):
                 continue
             details_count += 1
             if details_count > 100:
@@ -198,11 +329,17 @@ def write_report(old, new, app_name, path):
                         lines.append("Diff excerpt limited to 100 lines.")
                 else:
                     lines.append("Decoded contents match.")
-            except (ValueError, plistlib.InvalidFileException, TypeError, ExpatError) as error:
+            except TEXT_ERRORS as error:
                 lines.append(f"Text comparison unavailable ({type(error).__name__}). See the file hashes below.")
             lines.extend(["", "</details>", ""])
         if not details_count:
-            lines.append("No configuration or localization file changes.")
+            lines.append("No individual configuration or localization changes to show here.")
+        for (old_os, new_os), names in sorted(build_os.items()):
+            noun = "plist" if len(names) == 1 else "plists"
+            lines.extend(["", f"<details><summary>{len(names):,} {noun} · {BUILD_OS_KEY} only · "
+                          f"{cell(old_os)} → {cell(new_os)}</summary>", ""])
+            lines.extend(f"- {codes([name])}" for name in names)
+            lines.extend(["", "</details>", ""])
 
         lines.extend(["", "<details><summary>Full changed-file inventory</summary>", "",
                       "| Change | Path | Previous size and SHA-256 | Current size and SHA-256 |",
