@@ -146,7 +146,7 @@ that changed and use runtime evidence to confirm whether a feature is active.
 #### Scheduled GitHub Actions reports
 
 The [iOS app update workflow](./.github/workflows/ios-app-diffs.yml) checks the
-US iPhone versions every four hours on GitHub-hosted runners. Tesla and
+US iPhone versions hourly at minute 23 on GitHub-hosted runners. Tesla and
 Robotaxi run as separate jobs. On a new build, each job compares the latest
 IPA with the previous distinct build and uploads an encrypted Markdown and
 media bundle. App Store IDs that resolve to the same version and build are
@@ -155,7 +155,11 @@ in the runner's temporary directory. Its cache holds only the last check's
 version IDs and build numbers. If the cache expires, the next check can
 regenerate the latest comparison from Apple's history.
 
-To activate the workflow after it reaches the default branch, sign into
+Add the secrets in **Settings → Secrets and variables → Actions → New
+repository secret**. The GitHub CLI commands below set the same repository
+secrets.
+
+To prepare the workflow, sign into
 `ipatool` with an Apple Account that has acquired both free apps. Use a
 file-backed `ipatool` session, such as the Windows Git Bash or Linux setup. From
 the repository root, run the following to load the session into GitHub
