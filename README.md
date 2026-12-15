@@ -110,6 +110,10 @@ without downloading. The report in `ios-updates/reports/` summarizes changes
 by component, shows decoded configuration and localization diffs when
 available, and includes SHA-256 hashes for every added, removed, or changed
 file. Signing and distribution changes have their own row in the summary.
+To see syntax highlighting, open the report in VS Code's Markdown Preview
+(`Ctrl+Shift+V` on Windows or `Cmd+Shift+V` on macOS). Expand a file under
+**Configuration and localization details** to see its added (`+`) and removed
+(`-`) lines.
 
 Both IPAs are kept by default. Add `--delete-old` to permanently delete the
 older IPA in the comparison after the finished report is saved. If report

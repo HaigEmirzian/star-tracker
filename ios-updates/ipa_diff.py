@@ -175,6 +175,7 @@ def write_report(old, new, app_name, path):
             lines.append(f"| {cell(group)} | {values} |")
 
         lines.extend(["", "## Configuration and localization details", "",
+                      "Expand a file to see its diff. `+` marks additions and `-` marks removals.", "",
                       "Native executables, compiled assets, and other opaque files have byte-level evidence in the inventory.", ""])
         details_count = 0
         for status, name, old_entry, new_entry in changes:
@@ -192,7 +193,7 @@ def write_report(old, new, app_name, path):
                 diff = list(islice(difflib.unified_diff(
                     old_text, new_text, fromfile="previous", tofile="current", lineterm=""), 101))
                 if diff:
-                    lines.append("<pre>" + escape("\n".join(diff[:100])) + "</pre>")
+                    lines.extend(["```diff", *diff[:100], "```", ""])
                     if len(diff) > 100:
                         lines.append("Diff excerpt limited to 100 lines.")
                 else:
