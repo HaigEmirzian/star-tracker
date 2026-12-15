@@ -638,8 +638,8 @@ export const fsdMilesAnchor = {
   asOfIso: "2026-12-15T08:24:06.473Z",
   milesPerDay: {
     value: 45_268_288,
-    source: "https://www.tesla.com/fsd/safety",
-    sourceLabel: "Tesla FSD (Supervised) counter - Dec 8–15 estimated daily growth",
+    source: "https://fsd-fakten.ch/",
+    sourceLabel: "FSD Fakten / Tesla - Dec 8–15 estimated daily growth",
     note: "Estimated from the December 15 Tesla observation and FSD Fakten’s December 8 observation of 18,611,162,946 miles at 07:32 UTC (https://fsd-fakten.ch/). These are observations of Tesla’s public estimate.",
   } as CitedFigure<number>,
 };
