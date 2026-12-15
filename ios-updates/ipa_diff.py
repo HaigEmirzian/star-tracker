@@ -24,6 +24,14 @@ from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parent
 BLOCK_SIZE = 1024 * 1024
+IPA_PLATFORMS = {
+    "iphone": ("iPhone", "iPhoneOS", 1),
+    "ipad": ("iPad", "iPhoneOS", 2),
+    "watchos": ("Apple Watch", "WatchOS", 4),
+    "visionos": ("Apple Vision Pro", "XROS", 7),
+    "appletv": ("Apple TV", "AppleTVOS", 3),
+}
+BUNDLE_SUFFIXES = (".app", ".appex", ".bundle", ".framework")
 TEXT_SUFFIXES = {".json", ".plist", ".strings", ".stringsdict", ".xcprivacy"}
 PREVIEW_IMAGES = {".apng", ".avif", ".bmp", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 IMAGE_SUFFIXES = PREVIEW_IMAGES | {".heic", ".heif", ".tif", ".tiff"}
@@ -61,6 +69,9 @@ class Release:
     version: str
     build: str
     app_root: str
+    supported_platforms: tuple = ()
+    device_families: tuple = ()
+    companion_bundle_id: str = ""
 
     @property
     def order(self):
@@ -68,6 +79,14 @@ class Release:
 
     def stem(self, app_name):
         return f"{app_name}_{self.version}_b{self.build}"
+
+    def matches(self, bundle_id, platform):
+        _, supported, family = IPA_PLATFORMS[platform]
+        same_app = self.bundle_id == bundle_id or (
+            platform == "watchos" and self.companion_bundle_id == bundle_id)
+        return (same_app and
+                (not self.supported_platforms or supported in self.supported_platforms) and
+                (not self.device_families or family in self.device_families))
 
 
 def read_release(path):
@@ -85,7 +104,9 @@ def read_release(path):
                 not re.fullmatch(r"[0-9]+(?:\.[0-9]+)*", value)
                 for value in (version, build))):
         raise ValueError(f"{path.name}: missing or invalid bundle ID, version, or build")
-    return Release(path, bundle_id, version, build, matches[0].removesuffix("Info.plist"))
+    return Release(path, bundle_id, version, build, matches[0].removesuffix("Info.plist"),
+                   tuple(info.get("CFBundleSupportedPlatforms", ())), tuple(info.get("UIDeviceFamily", ())),
+                   info.get("WKCompanionAppBundleIdentifier", ""))
 
 
 @dataclass(frozen=True)
@@ -118,9 +139,15 @@ def component(path):
     if parts[0] != "App" or {"SC_Info", "_CodeSignature"}.intersection(parts):
         return "Signing and distribution"
     for index, part in enumerate(parts[1:], start=1):
-        if part.endswith((".appex", ".app", ".bundle", ".framework")):
+        if part.endswith(BUNDLE_SUFFIXES):
             return "/".join(parts[1:index + 1])
     return "Main app"
+
+
+def package_bundles(files):
+    return {str(parent.relative_to("App"))
+            for path in files if component(path) != "Signing and distribution"
+            for parent in PurePosixPath(path).parents if parent.suffix in BUNDLE_SUFFIXES}
 
 
 def compare(before, after):
@@ -418,20 +445,19 @@ def archive_identity(path):
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
 
 
-def write_report(old, new, app_name, path):
+def write_report(old, new, app_name, path, platform="iphone"):
     with ZipFile(old.path) as previous, ZipFile(new.path) as current:
         before, after = manifest(previous, old), manifest(current, new)
         changes = list(compare(before, after))
         counts = Counter((component(name), status) for status, name, _, _ in changes)
         groups = {group for group, _ in counts}
-        bundle_suffixes = (".app", ".appex", ".framework", ".bundle")
-        old_bundles = {group for name in before if (group := component(name)).endswith(bundle_suffixes)}
-        new_bundles = {group for name in after if (group := component(name)).endswith(bundle_suffixes)}
+        old_bundles, new_bundles = package_bundles(before), package_bundles(after)
         app_info, build_os = scan_plists(previous, current, changes)
         grouped_plists = {name for names in build_os.values() for name in names}
         lines = [
             f"# {app_name} {old.version} (build {old.build}) → {new.version} (build {new.build})",
             "", f"Bundle ID <code>{cell(new.bundle_id)}</code>", "",
+            f"App Store platform **{IPA_PLATFORMS[platform][0]}**", "",
             f"Compared {len(before):,} files with {len(after):,} files.", "",
         ]
         lines.extend(brief(previous, current, changes, app_info, build_os, old_bundles, new_bundles, counts))
@@ -500,9 +526,9 @@ def write_report(old, new, app_name, path):
         draft.replace(path)
 
 
-def releases_for(ipa_dir, bundle_id):
+def releases_for(ipa_dir, bundle_id, platform="iphone"):
     releases = sorted((release for path in ipa_dir.glob("*.ipa")
-                       if (release := read_release(path)).bundle_id == bundle_id),
+                       if (release := read_release(path)).matches(bundle_id, platform)),
                       key=lambda release: release.order)
     for old, new in zip(releases, releases[1:]):
         if old.order == new.order:
@@ -510,16 +536,16 @@ def releases_for(ipa_dir, bundle_id):
     return releases
 
 
-def download_ipa(app_name, app_id, bundle_id, ipa_dir=ROOT / "ipas"):
-    existing = {release.order: release for release in releases_for(ipa_dir, bundle_id)}
+def download_ipa(app_name, app_id, bundle_id, ipa_dir=ROOT / "ipas", platform="iphone"):
+    existing = {release.order: release for release in releases_for(ipa_dir, bundle_id, platform)}
     ipa_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ipa_dir, prefix=".download-") as staging:
         candidate = Path(staging) / "download.ipa"
-        subprocess.run(["ipatool", "download", "--app-id", app_id, "--platform", "iphone",
+        subprocess.run(["ipatool", "download", "--app-id", app_id, "--platform", platform,
                         "--output", str(candidate)], check=True)
         new = read_release(candidate)
-        if new.bundle_id != bundle_id:
-            raise ValueError(f"Download contains {new.bundle_id}, expected {bundle_id}")
+        if not new.matches(bundle_id, platform):
+            raise ValueError(f"Download does not match {app_name} for {IPA_PLATFORMS[platform][0]}")
         previous = existing.get(new.order)
         if previous:
             with ZipFile(previous.path) as old_zip, ZipFile(candidate) as new_zip:
@@ -549,18 +575,24 @@ def app_lock(ipa_dir, app_name):
 
 
 def main(app_name, app_id, bundle_id):
-    parser = argparse.ArgumentParser(description=f"Download and compare {app_name} iPhone releases.")
+    parser = argparse.ArgumentParser(description=f"Download and compare {app_name} App Store IPAs.")
+    parser.add_argument("--platform", choices=IPA_PLATFORMS, default="iphone",
+                        help="App Store platform. Non-iPhone IPAs and reports use platform subdirectories.")
     parser.add_argument("--local", action="store_true", help="Compare the two newest local IPAs without downloading.")
     parser.add_argument("--delete-old", action="store_true", help="Delete the compared older IPA after saving the report.")
     parser.add_argument("--ipa-dir", type=Path, default=ROOT / "ipas")
     parser.add_argument("--report-dir", type=Path, default=ROOT / "reports")
     args = parser.parse_args()
+    platform = args.platform
+    if platform != "iphone":
+        args.ipa_dir /= platform
+        args.report_dir /= platform
     try:
         with app_lock(args.ipa_dir, app_name):
             if not args.local:
-                downloaded = download_ipa(app_name, app_id, bundle_id, args.ipa_dir)
+                downloaded = download_ipa(app_name, app_id, bundle_id, args.ipa_dir, platform)
                 print(f"Downloaded release available at {downloaded}")
-            releases = releases_for(args.ipa_dir, bundle_id)
+            releases = releases_for(args.ipa_dir, bundle_id, platform)
             if len(releases) < 2:
                 print(f"Need two {app_name} releases to compare ({len(releases)} available).")
                 return
@@ -574,7 +606,7 @@ def main(app_name, app_id, bundle_id):
                 return
             inputs = (old.path, new.path)
             identities = tuple(map(archive_identity, inputs))
-            write_report(old, new, app_name, report_path)
+            write_report(old, new, app_name, report_path, platform)
             print(f"Saved report to {report_path}")
             if args.delete_old:
                 if identities != tuple(map(archive_identity, inputs)):

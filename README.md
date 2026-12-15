@@ -66,7 +66,7 @@ Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new) â
 
 The [Tesla](./ios-updates/tesla_app_version_diff.py) and
 [Robotaxi](./ios-updates/robotaxi_app_version_diff.py) scripts download the
-current iPhone IPA and compare it with the local baseline. Each script runs
+current App Store IPA and compare it with the local baseline. Each script runs
 independently and passes its app identifiers to the shared
 [`ipa_diff.py`](./ios-updates/ipa_diff.py) module. The goal is to
 compare consecutive releases of each app and identify what was added, removed,
@@ -107,6 +107,13 @@ The scripts read version and build from `Info.plist`, so manually named IPAs
 also work. Version parts are compared as integers, so `1.10.0` follows `1.9.0`.
 For the same version, a higher build number is a newer release.
 
+The local scripts default to `--platform iphone`. Select `ipad`, `watchos`,
+`visionos`, or `appletv` to request a different package. For example,
+`python3 ios-updates/tesla_app_version_diff.py --platform ipad` downloads an
+iPad IPA. Non-iPhone IPAs and reports go in platform subdirectories, such as
+`ios-updates/ipas/ipad/` and `ios-updates/reports/ipad/`. Use the same platform
+with `--local` when comparing saved IPAs.
+
 Use `--local` to compare the two newest local releases for the selected app
 without downloading. The report in `ios-updates/reports/` starts with a brief
 covering app components, main app settings, new English string keys, and asset
@@ -146,15 +153,21 @@ that changed and use runtime evidence to confirm whether a feature is active.
 #### Scheduled GitHub Actions reports
 
 The [iOS app update workflow](./.github/workflows/ios-app-diffs.yml) checks the
-US iPhone versions at the top of every hour on GitHub-hosted runners. Tesla and
-Robotaxi run as separate jobs. On a new build, each job compares the latest
-IPA with the previous distinct build and uploads an encrypted Markdown and
-media bundle. App Store IDs that resolve to the same version and build are
-skipped. The workflow downloads the comparison IPAs from Apple and keeps them
-in the runner's temporary directory. Its cache holds only the last check's
-version IDs and build numbers. When Apple lists a newer ID before serving its
-IPA, the next scheduled check retries the download. If the cache expires, the
-next check can regenerate the latest comparison from Apple's history.
+US App Store IPA platforms at the top of every hour on GitHub-hosted runners.
+Tesla and Robotaxi use separate jobs and checkpoints for iPhone, iPad, Apple
+Watch, Apple Vision Pro, and Apple TV. A platform that Apple explicitly lists
+as having no standalone package produces no report. Bundled companion apps,
+including Tesla's Apple Watch app, are also checked inside their parent IPA.
+Devices that run a compatible iPad app may share that package. Native macOS
+`.pkg` packages and Android releases are outside the IPA workflow.
+
+Once a checkpoint exists, each job reports every distinct build that Apple
+has started serving since that checkpoint. App Store IDs that point to the
+same version and build produce a single comparison. The first run, or a run
+after a lost checkpoint, starts with the latest pair of distinct builds. When
+Apple lists a newer ID before serving its IPA, the next check retries. Raw
+IPAs stay in the runner's temporary directory. The cache holds only version
+and build identifiers.
 
 In **Settings â†’ Environments**, create `ios-app-reports`. Under **Deployment
 branches and tags**, choose **Selected branches and tags** and add a **Branch**
@@ -190,13 +203,14 @@ the Actions tab to verify both jobs, then enable the schedule with
 `gh variable set IOS_IPA_WATCH_ENABLED --body true`. If Apple asks you to sign
 in again, refresh the saved session and replace `IPATOOL_STATE_B64`.
 
-When a report is produced, download and unpack its Actions artifact. Decrypt
+When a report is produced, download and unpack its app- and platform-specific
+Actions artifact. Decrypt
 the included `.tar.gz.gpg` file with the report passphrase and extract the
 resulting archive. Keep the report and companion media together when opening
 the Markdown preview.
 
 ```bash
-gpg --output Tesla-report.tar.gz --decrypt Tesla-report.tar.gz.gpg
+gpg --output Tesla-iphone-report.tar.gz --decrypt Tesla-iphone-report.tar.gz.gpg
 mkdir -p report
-tar -xzf Tesla-report.tar.gz -C report
+tar -xzf Tesla-iphone-report.tar.gz -C report
 ```

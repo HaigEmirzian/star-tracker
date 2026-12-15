@@ -1,4 +1,4 @@
-"""Tesla entry point for the shared iPhone IPA comparison."""
+"""Tesla entry point for the shared App Store IPA comparison."""
 
 from ipa_diff import main
 
