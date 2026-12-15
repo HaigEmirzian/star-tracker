@@ -59,9 +59,19 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
         source: "https://x.com/elonmusk/status/2128358917470318873",
         sourceLabel: "Elon Musk — Dec. 3 highway rollout statement",
       },
+      {
+        value: "2026-12-14",
+        source: "https://x.com/TeslaCharging/status/2132411685591716351",
+        sourceLabel: "Tesla Charging — 96-stall private Robotaxi Supercharger",
+      },
+      {
+        value: "2026-12-14",
+        source: "https://x.com/TeslaCharging/status/2132411602976571520",
+        sourceLabel: "Tesla Charging — 24-stall private Robotaxi Supercharger",
+      },
     ],
     notes:
-      "First city to run unsupervised. Public Cybercab rides opened in a limited Austin geofence on 2026-09-04. On 2026-10-17, Tesla app notifications reported Cybercab rides available until midnight local time. On 2026-12-03, Musk said highway operations were coming soon in response to an Austin Robotaxi update. He gave no start date, routes, or vehicle details.",
+      "First city to run unsupervised. Public Cybercab rides opened in a limited Austin geofence on 2026-09-04. On 2026-10-17, Tesla app notifications reported Cybercab rides available until midnight local time. On 2026-12-03, Musk said highway operations were coming soon in response to an Austin Robotaxi update. He gave no start date, routes, or vehicle details. On 2026-12-14, Tesla announced two private Robotaxi-only Supercharger sites in Austin with 96 and 24 stalls, for 120 dedicated charging stalls.",
   },
   {
     id: "dallas",
@@ -746,4 +756,4 @@ export const notDisclosed = [
   "Incidents per mile — NHTSA's ADS reports cover all Tesla autonomous operation while Tesla's mileage figures cover paid miles only, so the two cannot be divided into a rate",
 ];
 
-export const robotaxiLastUpdated = "2026-12-08";
+export const robotaxiLastUpdated = "2026-12-14";
