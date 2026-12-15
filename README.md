@@ -66,7 +66,9 @@ Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new) â
 
 The [Tesla](./ios-updates/tesla_app_version_diff.py) and
 [Robotaxi](./ios-updates/robotaxi_app_version_diff.py) scripts download the
-current iPhone IPA and compare it with the local baseline. The goal is to
+current iPhone IPA and compare it with the local baseline. Each script runs
+independently and passes its app identifiers to the shared
+[`ipa_diff.py`](./ios-updates/ipa_diff.py) module. The goal is to
 compare consecutive releases of each app and identify what was added, removed,
 or changed in the shipped code and resources.
 
@@ -113,6 +115,13 @@ expandable entry per OS build transition. The component totals and full
 inventory still include those files, with SHA-256 hashes for every added,
 removed, or modified file. Signing and distribution changes have their own row
 in the summary.
+
+The highlights include previews and links for images, GIFs, and videos added
+as standalone files in the IPA. Expand **All added media files** for every
+original, including size variants. Keep the report's companion `_media` folder
+beside the Markdown file when moving the report. Compiled catalogs such as
+`Assets.car` appear in the file inventory.
+
 To see syntax highlighting, open the report in VS Code's Markdown Preview
 (`Ctrl+Shift+V` on Windows or `Cmd+Shift+V` on macOS). Expand a file under
 **Configuration and localization details** to see its added (`+`) and removed
@@ -133,3 +142,53 @@ ipatool download --app-id 6744257048 --platform iphone --output ios-updates/ipas
 
 An IPA contains compiled code. Describe findings in terms of the artifacts
 that changed and use runtime evidence to confirm whether a feature is active.
+
+#### Scheduled GitHub Actions reports
+
+The [iOS app update workflow](./.github/workflows/ios-app-diffs.yml) checks the
+US iPhone versions every four hours on GitHub-hosted runners. Tesla and
+Robotaxi run as separate jobs. On a new build, each job compares the latest
+IPA with the previous distinct build and uploads an encrypted Markdown and
+media bundle. App Store IDs that resolve to the same version and build are
+skipped. The workflow downloads the comparison IPAs from Apple and keeps them
+in the runner's temporary directory. Its cache holds only the last check's
+version IDs and build numbers. If the cache expires, the next check can
+regenerate the latest comparison from Apple's history.
+
+To activate the workflow after it reaches the default branch, sign into
+`ipatool` with an Apple Account that has acquired both free apps. Use a
+file-backed `ipatool` session, such as the Windows Git Bash or Linux setup. From
+the repository root, run the following to load the session into GitHub
+Secrets. Set `ipatool_state_dir` to your actual state directory if you use
+`XDG_STATE_HOME` or `XDG_DATA_HOME`.
+
+```bash
+ipatool_state_dir="$HOME/.ipatool"
+session_files=(account)
+for file in cookies anisette-v4 kbsync-v1; do
+  if [[ -f "$ipatool_state_dir/$file" ]]; then
+    session_files+=("$file")
+  fi
+done
+set -o pipefail
+tar -czf - -C "$ipatool_state_dir" "${session_files[@]}" | base64 | tr -d '\n\r' | gh secret set IPATOOL_STATE_B64
+gh secret set IPATOOL_KEYCHAIN_PASSPHRASE
+gh secret set IOS_IPA_REPORT_PASSPHRASE
+```
+
+Use the `ipatool` keychain passphrase for the second secret and a separate
+strong passphrase for the third. Run **iOS app update reports** manually from
+the Actions tab to verify both jobs, then enable the schedule with
+`gh variable set IOS_IPA_WATCH_ENABLED --body true`. If Apple asks you to sign
+in again, refresh the saved session and replace `IPATOOL_STATE_B64`.
+
+When a report is produced, download and unpack its Actions artifact. Decrypt
+the included `.tar.gz.gpg` file with the report passphrase and extract the
+resulting archive. Keep the report and companion media together when opening
+the Markdown preview.
+
+```bash
+gpg --output Tesla-report.tar.gz --decrypt Tesla-report.tar.gz.gpg
+mkdir -p report
+tar -xzf Tesla-report.tar.gz -C report
+```

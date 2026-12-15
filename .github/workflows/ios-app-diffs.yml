@@ -1,0 +1,124 @@
+name: iOS app update reports
+
+on:
+  schedule:
+    - cron: '23 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      app:
+        description: App to check
+        type: choice
+        options: [Both, Tesla, Robotaxi]
+        default: Both
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: ${{ matrix.app }} App Store check
+    if: github.ref_name == github.event.repository.default_branch && (github.event_name == 'workflow_dispatch' || vars.IOS_IPA_WATCH_ENABLED == 'true')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(inputs.app == 'Tesla' && '["Tesla"]' || inputs.app == 'Robotaxi' && '["Robotaxi"]' || '["Tesla","Robotaxi"]') }}
+    concurrency:
+      group: ipa-diff-${{ matrix.app }}
+      cancel-in-progress: false
+    env:
+      APP_NAME: ${{ matrix.app }}
+      STATE_PATH: .cache/ipa-watch/${{ matrix.app }}.json
+      CACHE_KEY: ipa-watch-v1-${{ matrix.app }}-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore last successful build check
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STATE_PATH }}
+          key: ${{ env.CACHE_KEY }}
+          restore-keys: ipa-watch-v1-${{ matrix.app }}-
+
+      - name: Install verified ipatool release
+        shell: bash
+        run: |
+          archive="$RUNNER_TEMP/ipatool.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$archive" \
+            https://github.com/majd/ipatool/releases/download/v2.8.1/ipatool-2.8.1-linux-amd64.tar.gz
+          echo "c5a7d35d98a0ac41fbb9d21c19437c3e6006c6e32556f484d09ed26872f9c283  $archive" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/ipatool-bin"
+          tar -xOzf "$archive" bin/ipatool-2.8.1-linux-amd64 > "$RUNNER_TEMP/ipatool-bin/ipatool"
+          chmod 0755 "$RUNNER_TEMP/ipatool-bin/ipatool"
+          echo "$RUNNER_TEMP/ipatool-bin" >> "$GITHUB_PATH"
+
+      - name: Check the App Store and generate a report for a new build
+        id: check
+        shell: bash
+        env:
+          IPATOOL_STATE_B64: ${{ secrets.IPATOOL_STATE_B64 }}
+          IPATOOL_KEYCHAIN_PASSPHRASE: ${{ secrets.IPATOOL_KEYCHAIN_PASSPHRASE }}
+          IOS_IPA_REPORT_PASSPHRASE: ${{ secrets.IOS_IPA_REPORT_PASSPHRASE }}
+        run: |
+          if [[ -z "$IPATOOL_STATE_B64" || -z "$IPATOOL_KEYCHAIN_PASSPHRASE" || -z "$IOS_IPA_REPORT_PASSPHRASE" ]]; then
+            echo '::error::Configure the three IPA workflow secrets described in README.md before enabling this job.'
+            exit 1
+          fi
+          export XDG_STATE_HOME="$RUNNER_TEMP/ipa-auth"
+          trap 'rm -rf -- "$XDG_STATE_HOME"' EXIT
+          python3 - <<'PY'
+          import base64
+          import io
+          import os
+          from pathlib import Path
+          import tarfile
+
+          state = Path(os.environ["XDG_STATE_HOME"]) / "ipatool"
+          state.mkdir(parents=True, mode=0o700)
+          payload = base64.b64decode(os.environ["IPATOOL_STATE_B64"], validate=True)
+          with tarfile.open(fileobj=io.BytesIO(payload), mode="r:gz") as archive:
+              for item in archive:
+                  name = item.name.removeprefix("./")
+                  if name in {"account", "cookies", "anisette-v4", "kbsync-v1"} and item.isfile():
+                      with (state / name).open("xb") as output:
+                          output.write(archive.extractfile(item).read())
+                      (state / name).chmod(0o600)
+          if not (state / "account").is_file():
+              raise SystemExit("The ipatool archive must contain the encrypted account file.")
+          PY
+          unset IPATOOL_STATE_B64
+          previous="$(cat "$STATE_PATH" 2>/dev/null || true)"
+          reports="$RUNNER_TEMP/ipa-reports"
+          env -u IOS_IPA_REPORT_PASSPHRASE python3 ios-updates/watch_app_store.py "$APP_NAME" --state "$STATE_PATH" \
+            --report-dir "$reports" | tee -a "$GITHUB_STEP_SUMMARY"
+          unset IPATOOL_KEYCHAIN_PASSPHRASE
+          if [[ -d "$reports" ]]; then
+            tar -C "$reports" -czf - . | gpg --batch --yes --pinentry-mode loopback \
+              --passphrase-fd 3 --cipher-algo AES256 --symmetric \
+              --output "$RUNNER_TEMP/$APP_NAME-report.tar.gz.gpg" 3<<<"$IOS_IPA_REPORT_PASSPHRASE"
+            echo 'report=true' >> "$GITHUB_OUTPUT"
+            printf '\nDownload the encrypted %s report artifact to view the highlights and images.\n' "$APP_NAME" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ "$(cat "$STATE_PATH")" != "$previous" ]]; then
+            echo 'updated=true' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload encrypted report and media
+        if: steps.check.outputs.report == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.app }}-report
+          path: ${{ runner.temp }}/${{ matrix.app }}-report.tar.gz.gpg
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Save last successful build check
+        if: steps.check.outputs.updated == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.STATE_PATH }}
+          key: ${{ env.CACHE_KEY }}

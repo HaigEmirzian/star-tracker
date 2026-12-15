@@ -14,8 +14,10 @@ from pathlib import Path, PurePosixPath
 import plistlib
 from pprint import pformat
 import re
+from shutil import copyfileobj
 import subprocess
 import tempfile
+from urllib.parse import quote
 from xml.parsers.expat import ExpatError
 from zipfile import BadZipFile, ZipFile
 
@@ -23,7 +25,13 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parent
 BLOCK_SIZE = 1024 * 1024
 TEXT_SUFFIXES = {".json", ".plist", ".strings", ".stringsdict", ".xcprivacy"}
-ASSET_SUFFIXES = {".car", ".jpg", ".mp4", ".pak", ".png", ".svg", ".webp"}
+PREVIEW_IMAGES = {".apng", ".avif", ".bmp", ".gif", ".ico", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
+IMAGE_SUFFIXES = PREVIEW_IMAGES | {".heic", ".heif", ".tif", ".tiff"}
+PREVIEW_VIDEOS = {".m4v", ".mov", ".mp4", ".webm"}
+VIDEO_SUFFIXES = PREVIEW_VIDEOS | {".avi", ".mkv", ".mpeg", ".mpg"}
+MEDIA_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES
+ASSET_SUFFIXES = MEDIA_SUFFIXES | {".car", ".pak"}
+MEDIA_PREVIEW_LIMIT = 12
 BUILD_OS_KEY = "BuildMachineOSBuild"
 BUILD_FIELDS = {BUILD_OS_KEY, "CFBundleShortVersionString", "CFBundleVersion", "GITHash", "TSLA_BUILT_TIME"}
 TEXT_ERRORS = (ValueError, plistlib.InvalidFileException, TypeError, ExpatError)
@@ -271,6 +279,92 @@ def brief(previous, current, changes, app_info, build_os, old_bundles, new_bundl
     return lines
 
 
+def preview_images(groups):
+    selected = []
+    seen = set()
+    candidates = []
+    for files in groups.values():
+        variants = {}
+        for path, url in files:
+            match = re.fullmatch(r"(.*)@([1-9][0-9]*)x", path.stem)
+            stem, scale = (match[1], int(match[2])) if match else (path.stem, 1)
+            suffix = path.suffix.lower()
+            if suffix not in PREVIEW_IMAGES:
+                continue
+            key = stem, suffix
+            if key not in variants or scale > variants[key][0]:
+                variants[key] = (scale, path, url)
+        candidates.append(iter(variants.values()))
+    while candidates and len(selected) < MEDIA_PREVIEW_LIMIT:
+        active = []
+        for choices in candidates:
+            choice = next(choices, None)
+            if choice is None:
+                continue
+            active.append(choices)
+            _, path, url = choice
+            if url not in seen:
+                selected.append((path, url))
+                seen.add(url)
+            if len(selected) == MEDIA_PREVIEW_LIMIT:
+                break
+        candidates = active
+    return selected
+
+
+def added_media(current, changes, report_path):
+    entries = [(PurePosixPath(name), entry) for status, name, _, entry in changes
+               if status == "Added" and PurePosixPath(name).suffix.lower() in MEDIA_SUFFIXES
+               and component(name) != "Signing and distribution"]
+    if not entries:
+        return []
+
+    directory = report_path.with_name(report_path.stem + "_media")
+    directory.mkdir(parents=True, exist_ok=True)
+    groups = defaultdict(list)
+    with tempfile.TemporaryDirectory(dir=directory, prefix=".asset-") as staging:
+        draft = Path(staging) / "asset"
+        for path, entry in entries:
+            filename = entry.digest + path.suffix.lower()
+            target = directory / filename
+            if not target.exists() or target.stat().st_size != entry.size:
+                with current.open(entry.name) as source, draft.open("wb") as destination:
+                    copyfileobj(source, destination, BLOCK_SIZE)
+                draft.replace(target)
+            url = f"{quote(directory.name)}/{filename}"
+            groups[path.parent].append((path, url))
+
+    videos = [(path, url) for files in groups.values() for path, url in files
+              if path.suffix.lower() in VIDEO_SUFFIXES]
+    animated = sum(path.suffix.lower() in {".apng", ".gif"} for path, _ in entries)
+    lines = ["### Added media", "",
+             f"**{len(entries) - len(videos):,} image files** · **{animated:,} GIF or APNG files** (included in the image count) "
+             f"· **{len(videos):,} videos**", ""]
+    images = preview_images(groups)
+    if images:
+        lines.extend(["Select an image to open the original. The previews show one size per artwork.", ""])
+        for row in range(0, len(images), 3):
+            cells = []
+            for path, url in images[row:row + 3]:
+                name = cell(path.name)
+                cells.append(f'<td><a href="{url}"><img src="{url}" alt="{name}" width="200" '
+                             f'loading="lazy"></a><br><code>{name}</code></td>')
+            lines.append("<table><tr>" + "".join(cells) + "</tr></table>")
+        lines.append("")
+    for path, url in videos[:MEDIA_PREVIEW_LIMIT]:
+        if path.suffix.lower() in PREVIEW_VIDEOS:
+            lines.extend([f'<video src="{url}" width="320" controls preload="none"></video>', ""])
+        lines.append(f"- [Open video]({url}) · {codes([path.name])}")
+
+    lines.extend(["", "<details><summary>All added media files</summary>", ""])
+    for parent, files in groups.items():
+        lines.extend([f"**{codes([parent])}**", ""])
+        lines.extend(f"- [Open original]({url}) · {codes([path.name])}" for path, url in files)
+        lines.append("")
+    lines.extend(["</details>", ""])
+    return lines
+
+
 def archive_identity(path):
     stat = path.stat()
     return stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns
@@ -293,6 +387,7 @@ def write_report(old, new, app_name, path):
             f"Compared {len(before):,} files with {len(after):,} files.", "",
         ]
         lines.extend(brief(previous, current, changes, app_info, build_os, old_bundles, new_bundles, counts))
+        lines.extend(added_media(current, changes, path))
         lines.extend([
             "## Changes by component", "",
             "| Component | Added | Removed | Modified |", "| --- | ---: | ---: | ---: |",
@@ -367,6 +462,17 @@ def releases_for(ipa_dir, bundle_id):
     return releases
 
 
+def lookup_app_version(app_name, app_id, *, bundle_id=None) -> str:
+    """Look up the current iOS version in the US App Store."""
+    url = f"https://itunes.apple.com/lookup?id={app_id}&country=us"
+    response = subprocess.check_output(["curl", "-qfsS", "--max-time", "15", url], text=True)
+    field, expected = ("bundleId", bundle_id) if bundle_id else ("trackId", int(app_id))
+    for app in json.loads(response).get("results", []):
+        if app.get(field) == expected and app.get("version"):
+            return app["version"]
+    raise ValueError(f"Apple's lookup did not return a {app_name} app version.")
+
+
 def download_ipa(app_name, app_id, bundle_id, ipa_dir=ROOT / "ipas"):
     existing = {release.order: release for release in releases_for(ipa_dir, bundle_id)}
     ipa_dir.mkdir(parents=True, exist_ok=True)
@@ -403,6 +509,11 @@ def app_lock(ipa_dir, app_name):
         yield
     finally:
         lock.rmdir()
+
+
+def fetch_app_ipa(app_name, app_id, bundle_id, ipa_dir=ROOT / "ipas") -> Path:
+    with app_lock(ipa_dir, app_name):
+        return download_ipa(app_name, app_id, bundle_id, ipa_dir)
 
 
 def main(app_name, app_id, bundle_id):
