@@ -1,4 +1,4 @@
-name: iOS app update reports
+name: Tesla and Robotaxi App Updates
 
 on:
   schedule:

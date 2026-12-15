@@ -198,8 +198,8 @@ gh secret set IOS_IPA_REPORT_PASSPHRASE --env ios-app-reports
 ```
 
 Use the `ipatool` keychain passphrase for the second secret and a separate
-strong passphrase for the third. Run **iOS app update reports** manually from
-the Actions tab to verify both jobs, then enable the schedule with
+strong passphrase for the third. Run **Tesla and Robotaxi App Updates**
+manually from the Actions tab to verify the jobs, then enable the schedule with
 `gh variable set IOS_IPA_WATCH_ENABLED --body true`. If Apple asks you to sign
 in again, refresh the saved session and replace `IPATOOL_STATE_B64`.
 
