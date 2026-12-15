@@ -61,3 +61,156 @@ Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new) �
 ## Subprojects
 
 - [SEC EDGAR monitor](./sec-edgar-monitor/monitor.py) — run this standalone Python script to open setup, enter your email and SMTP app password, and start monitoring Tesla and SpaceX filings. Requires Python 3.9+ with tkinter; no additional packages. Keep the window open and PC awake. Filing history and logs are saved in `state/` beside the script.
+
+### Tesla and Robotaxi iOS update diffs
+
+The [Tesla](./ios-updates/tesla_app_version_diff.py) and
+[Robotaxi](./ios-updates/robotaxi_app_version_diff.py) scripts download the
+current App Store IPA and compare it with the local baseline. Each script runs
+independently and passes its app identifiers to the shared
+[`ipa_diff.py`](./ios-updates/ipa_diff.py) module. The goal is to
+compare consecutive releases of each app and identify what was added, removed,
+or changed in the shipped code and resources.
+
+**macOS (Terminal or VS Code):** Install `ipatool` with
+[Homebrew](https://formulae.brew.sh/formula/ipatool).
+
+```bash
+brew install ipatool
+ipatool --version
+```
+
+**Windows (Git Bash):** Download the Windows build from the
+[ipatool releases](https://github.com/majd/ipatool/releases) and put
+`ipatool.exe` in a folder on your `PATH`. If Git Bash cannot find it, add the
+installation folder for the current terminal. Adjust the path if you installed
+it elsewhere.
+
+```bash
+export PATH="$HOME/AppData/Local/Programs/ipatool:$PATH"
+ipatool --version
+```
+
+On either platform, sign in with your Apple Account the first time. On Windows,
+choose a local keychain passphrase when prompted. Run the scripts from the
+repository root with Python 3.9 or later.
+
+```bash
+ipatool auth login
+python3 ios-updates/tesla_app_version_diff.py
+python3 ios-updates/robotaxi_app_version_diff.py
+```
+
+In Windows Git Bash, use `py -3` if that's how you launch Python. New packages
+use `App_version_bBuild.ipa` names, for example `Robotaxi_26.12.0_b7830.ipa`.
+The scripts read version and build from `Info.plist`, so manually named IPAs
+also work. Version parts are compared as integers, so `1.10.0` follows `1.9.0`.
+For the same version, a higher build number is a newer release.
+
+The local scripts default to `--platform iphone`. Select `ipad`, `watchos`,
+`visionos`, or `appletv` to request a different package. For example,
+`python3 ios-updates/tesla_app_version_diff.py --platform ipad` downloads an
+iPad IPA. Non-iPhone IPAs and reports go in platform subdirectories, such as
+`ios-updates/ipas/ipad/` and `ios-updates/reports/ipad/`. Use the same platform
+with `--local` when comparing saved IPAs.
+
+Use `--local` to compare the two newest local releases for the selected app
+without downloading. The report in `ios-updates/reports/` starts with a brief
+covering app components, main app settings, new English string keys, and asset
+groups. Plists whose only decoded change is `BuildMachineOSBuild` share one
+expandable entry per OS build transition. The component totals and full
+inventory still include those files, with SHA-256 hashes for every added,
+removed, or modified file. Signing and distribution changes have their own row
+in the summary.
+
+The highlights include previews and links for images, GIFs, and videos added
+as standalone files in the IPA. Expand **All added media files** for every
+original, including size variants. Keep the report's companion `_media` folder
+beside the Markdown file when moving the report. Compiled catalogs such as
+`Assets.car` appear in the file inventory.
+
+To see syntax highlighting, open the report in VS Code's Markdown Preview
+(`Ctrl+Shift+V` on Windows or `Cmd+Shift+V` on macOS). Expand a file under
+**Configuration and localization details** to see its added (`+`) and removed
+(`-`) lines.
+
+Both IPAs are kept by default. Add `--delete-old` to permanently delete the
+older IPA in the comparison after the finished report is saved. If report
+generation fails, both IPAs stay available for a retry with `--local`.
+
+For a manual download, use the commands below when the named output paths are
+free. Keep two different releases in `ios-updates/ipas` to run a local diff.
+
+```bash
+mkdir -p ios-updates/ipas
+ipatool download --app-id 582007913 --platform iphone --output ios-updates/ipas/Tesla.ipa
+ipatool download --app-id 6744257048 --platform iphone --output ios-updates/ipas/Robotaxi.ipa
+```
+
+An IPA contains compiled code. Describe findings in terms of the artifacts
+that changed and use runtime evidence to confirm whether a feature is active.
+
+#### Scheduled GitHub Actions reports
+
+The [iOS app update workflow](./.github/workflows/ios-app-diffs.yml) checks the
+US App Store IPA platforms at the top of every hour on GitHub-hosted runners.
+Tesla and Robotaxi use separate jobs and checkpoints for iPhone, iPad, Apple
+Watch, Apple Vision Pro, and Apple TV. A platform that Apple explicitly lists
+as having no standalone package produces no report. Bundled companion apps,
+including Tesla's Apple Watch app, are also checked inside their parent IPA.
+Devices that run a compatible iPad app may share that package. Native macOS
+`.pkg` packages and Android releases are outside the IPA workflow.
+
+Once a checkpoint exists, each job reports every distinct build that Apple
+has started serving since that checkpoint. App Store IDs that point to the
+same version and build produce a single comparison. The first run, or a run
+after a lost checkpoint, starts with the latest pair of distinct builds. When
+Apple lists a newer ID before serving its IPA, the next check retries. Raw
+IPAs stay in the runner's temporary directory. The cache holds only version
+and build identifiers.
+
+In **Settings → Environments**, create `ios-app-reports`. Under **Deployment
+branches and tags**, choose **Selected branches and tags** and add a **Branch**
+rule for `main`. Add the three values under that environment's **Environment
+secrets**. If you previously added them as repository secrets, remove those
+copies after setting the environment secrets so jobs outside the environment
+cannot access them.
+
+To prepare the workflow, sign into
+`ipatool` with an Apple Account that has acquired both free apps. Use a
+file-backed `ipatool` session, such as the Windows Git Bash or Linux setup. From
+the repository root, run the following to load the session into GitHub
+Secrets. Set `ipatool_state_dir` to your actual state directory if you use
+`XDG_STATE_HOME` or `XDG_DATA_HOME`.
+
+```bash
+ipatool_state_dir="$HOME/.ipatool"
+session_files=(account)
+for file in cookies anisette-v4 kbsync-v1; do
+  if [[ -f "$ipatool_state_dir/$file" ]]; then
+    session_files+=("$file")
+  fi
+done
+set -o pipefail
+tar -czf - -C "$ipatool_state_dir" "${session_files[@]}" | base64 | tr -d '\n\r' | gh secret set IPATOOL_STATE_B64 --env ios-app-reports
+gh secret set IPATOOL_KEYCHAIN_PASSPHRASE --env ios-app-reports
+gh secret set IOS_IPA_REPORT_PASSPHRASE --env ios-app-reports
+```
+
+Use the `ipatool` keychain passphrase for the second secret and a separate
+strong passphrase for the third. Run **iOS app update reports** manually from
+the Actions tab to verify both jobs, then enable the schedule with
+`gh variable set IOS_IPA_WATCH_ENABLED --body true`. If Apple asks you to sign
+in again, refresh the saved session and replace `IPATOOL_STATE_B64`.
+
+When a report is produced, download and unpack its app- and platform-specific
+Actions artifact. Decrypt
+the included `.tar.gz.gpg` file with the report passphrase and extract the
+resulting archive. Keep the report and companion media together when opening
+the Markdown preview.
+
+```bash
+gpg --output Tesla-iphone-report.tar.gz --decrypt Tesla-iphone-report.tar.gz.gpg
+mkdir -p report
+tar -xzf Tesla-iphone-report.tar.gz -C report
+```
