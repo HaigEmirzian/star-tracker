@@ -21,6 +21,8 @@ from urllib.parse import quote
 from xml.parsers.expat import ExpatError
 from zipfile import BadZipFile, ZipFile
 
+from compiled_strings import binary_strings, hermes_strings, native_strings
+
 
 ROOT = Path(__file__).resolve().parent
 BLOCK_SIZE = 1024 * 1024
@@ -40,6 +42,8 @@ VIDEO_SUFFIXES = PREVIEW_VIDEOS | {".avi", ".mkv", ".mpeg", ".mpg"}
 MEDIA_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES
 ASSET_SUFFIXES = MEDIA_SUFFIXES | {".car", ".pak"}
 MEDIA_PREVIEW_LIMIT = 12
+COMPILED_STRING_LIMIT = 6
+ENDPOINT_REFERENCE_LIMIT = 16
 BUILD_OS_KEY = "BuildMachineOSBuild"
 BUILD_FIELDS = {BUILD_OS_KEY, "CFBundleShortVersionString", "CFBundleVersion", "GITHash", "TSLA_BUILT_TIME"}
 TEXT_ERRORS = (ValueError, plistlib.InvalidFileException, TypeError, ExpatError)
@@ -72,6 +76,7 @@ class Release:
     supported_platforms: tuple = ()
     device_families: tuple = ()
     companion_bundle_id: str = ""
+    executable: str = ""
 
     @property
     def order(self):
@@ -106,7 +111,8 @@ def read_release(path):
         raise ValueError(f"{path.name}: missing or invalid bundle ID, version, or build")
     return Release(path, bundle_id, version, build, matches[0].removesuffix("Info.plist"),
                    tuple(info.get("CFBundleSupportedPlatforms", ())), tuple(info.get("UIDeviceFamily", ())),
-                   info.get("WKCompanionAppBundleIdentifier", ""))
+                   info.get("WKCompanionAppBundleIdentifier", ""),
+                   info.get("CFBundleExecutable") or "")
 
 
 @dataclass(frozen=True)
@@ -354,6 +360,68 @@ def brief(previous, current, changes, app_info, build_os, old_bundles, new_bundl
     return lines
 
 
+def compiled_string_highlights(previous, current, before, after, old, new):
+    lines = []
+    references = []
+    binaries = (
+        ("Compiled Hermes bundle", "App/main.jsbundle", "App/main.jsbundle", hermes_strings),
+        ("Main native executable", f"App/{old.executable}", f"App/{new.executable}", native_strings),
+    )
+    for label, old_path, new_path, read_strings in binaries:
+        old_entry, new_entry = before.get(old_path), after.get(new_path)
+        if old_entry == new_entry or (old_entry and new_entry and old_entry.digest == new_entry.digest):
+            continue
+        path = codes([new_path if new_entry else old_path])
+        try:
+            previous_strings, old_references = binary_strings(previous, old_entry, read_strings)
+            current_strings, new_references = binary_strings(current, new_entry, read_strings)
+        except ValueError as error:
+            lines.append(f"- **{label}** · {path}. String comparison unavailable ({error}).")
+            continue
+
+        references.append((label, path, old_references, new_references))
+        lines.append(f"- **{label}** · {path}")
+        for direction, source, other in (("Added", current_strings, previous_strings),
+                                         ("Removed", previous_strings, current_strings)):
+            candidates = sorted(source.keys() - other.keys(),
+                                key=lambda value: (-source[value], value.casefold(), value))
+            examples = codes(candidates[:COMPILED_STRING_LIMIT])
+            label_text = f" · {examples}" if examples else ""
+            lines.append(f"  - **{direction}** · {len(candidates):,} matching strings{label_text}")
+    if not lines:
+        return []
+    return ["### Compiled string highlights", "",
+            "Selected labels and identifiers matched by a feature-word filter. These are clues about the build.",
+            "", *lines, "", *endpoint_reference_highlights(references)]
+
+
+def endpoint_reference_highlights(references):
+    lines = ["### Endpoint references", "",
+             "Literal URLs and paths show text in the bundle. Constants and action identifiers describe intent.",
+             "", "The comparison uses static strings and does not verify network calls.", ""]
+    for label, path, old_references, new_references in references:
+        groups = []
+        for category in ("Literal URLs", "Literal paths", "Named constants", "Action identifiers"):
+            removed = old_references.get(category, set()) - new_references.get(category, set())
+            added = new_references.get(category, set()) - old_references.get(category, set())
+            if added or removed:
+                groups.append(f"  - **{category}**")
+                for direction, values in (("Added", added), ("Removed", removed)):
+                    shown = sorted(values)
+                    examples = codes(shown[:ENDPOINT_REFERENCE_LIMIT])
+                    if len(shown) > ENDPOINT_REFERENCE_LIMIT:
+                        examples += f" · {len(shown) - ENDPOINT_REFERENCE_LIMIT:,} more"
+                    detail = f" · {examples}" if examples else ""
+                    groups.append(f"    - **{direction}** · {len(shown):,}{detail}")
+        if groups:
+            lines.extend([f"- **{label}** · {path}", *groups])
+    if not references:
+        lines.append("No changed binary could be compared for endpoint references.")
+    elif len(lines) == 6:
+        lines.append("No changed endpoint references matched the filter in the readable binary data.")
+    return [*lines, ""]
+
+
 def preview_images(groups):
     selected = []
     seen = set()
@@ -461,6 +529,7 @@ def write_report(old, new, app_name, path, platform="iphone"):
             f"Compared {len(before):,} files with {len(after):,} files.", "",
         ]
         lines.extend(brief(previous, current, changes, app_info, build_os, old_bundles, new_bundles, counts))
+        lines.extend(compiled_string_highlights(previous, current, before, after, old, new))
         lines.extend(added_media(current, changes, path))
         lines.extend([
             "## Changes by component", "",
