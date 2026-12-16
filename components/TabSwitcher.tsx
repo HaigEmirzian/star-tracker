@@ -93,7 +93,7 @@ export default function TabSwitcher({ starlinkData, siteToggle }: { starlinkData
           role="tablist"
           aria-label="Tracker section"
           onKeyDown={onKeyDown}
-          className="inline-flex rounded-full border border-white/15 bg-white/5 p-1.5 backdrop-blur-sm"
+          className="inline-flex rounded-full border border-white/15 bg-white/5 p-1.5 backdrop-blur-sm max-sm:max-w-full max-sm:flex-wrap max-sm:justify-center max-sm:rounded-3xl"
         >
           {TABS.map((t) => (
             <button
@@ -107,7 +107,7 @@ export default function TabSwitcher({ starlinkData, siteToggle }: { starlinkData
               aria-controls={`panel-${t.key}`}
               tabIndex={tab === t.key ? 0 : -1}
               onClick={() => selectTab(t.key, false)}
-              className={`rounded-full px-6 py-2 text-sm font-medium tracking-wide transition-colors ${
+              className={`rounded-full px-6 py-2 text-sm font-medium tracking-wide transition-colors max-sm:min-h-11 max-sm:px-2 max-sm:tracking-normal max-[360px]:text-xs min-[390px]:max-sm:px-3 ${
                 tab === t.key
                   ? "bg-white text-black"
                   : "text-white/60 hover:text-white"
