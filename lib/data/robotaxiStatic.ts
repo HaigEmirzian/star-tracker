@@ -175,8 +175,20 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
       source: "https://robotaxi-safety-tracker.com/expansion.html",
       sourceLabel: "Robotaxi Safety Tracker — expansion timeline",
     },
+    evidence: [
+      {
+        value: "2026-12-16 — California DMV confirmed application under review",
+        source: "https://www.reuters.com/business/autos-transportation/tesla-seeks-driverless-vehicle-testing-permit-california-bloomberg-news-reports-2026-12-16/",
+        sourceLabel: "Reuters — California DMV statement",
+      },
+      {
+        value: "California DMV public permit list",
+        source: "https://www.dmv.ca.gov/portal/vehicle-industry-services/autonomous-vehicles/autonomous-vehicle-testing-permit-holders/",
+        sourceLabel: "California DMV — autonomous vehicle permit holders",
+      },
+    ],
     notes:
-      "Still requires an in-seat human safety driver under California DMV/CPUC autonomous-vehicle rules — a permit constraint, not a capability one.",
+      "Bay Area passenger rides still use human drivers. On Dec. 16, 2026, California DMV confirmed that Tesla’s driverless testing application was under review. The filing date was undisclosed, and no driverless testing permit had been granted. Driverless passenger service requires separate CPUC approval.",
   },
   {
     id: "las-vegas",
@@ -756,4 +768,4 @@ export const notDisclosed = [
   "Incidents per mile — NHTSA's ADS reports cover all Tesla autonomous operation while Tesla's mileage figures cover paid miles only, so the two cannot be divided into a rate",
 ];
 
-export const robotaxiLastUpdated = "2026-12-14";
+export const robotaxiLastUpdated = "2026-12-16";
