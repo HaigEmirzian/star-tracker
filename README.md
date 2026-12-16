@@ -152,10 +152,10 @@ that changed and use runtime evidence to confirm whether a feature is active.
 
 #### Scheduled GitHub Actions reports
 
-The [iOS app update workflow](./.github/workflows/ios-app-diffs.yml) checks the
-US App Store iPhone and iPad IPAs at the top of every hour on GitHub-hosted
-runners. Tesla and Robotaxi use separate jobs and checkpoints for each of
-those platforms. Bundled companion apps, including Tesla's Apple Watch app,
+The [Tesla and Robotaxi App Updates workflow](./.github/workflows/tesla-and-robotaxi-app-updates.yml)
+checks the US App Store iPhone and iPad IPAs at minute 17 of every hour on
+GitHub-hosted runners. Tesla and Robotaxi use separate jobs and checkpoints
+for each platform. Bundled companion apps, including Tesla's Apple Watch app,
 are checked inside their parent IPA. Devices that run a compatible iPad app
 may share that package. The scheduled matrix includes platforms with a
 confirmed downloadable IPA. Native macOS `.pkg` packages and Android releases
