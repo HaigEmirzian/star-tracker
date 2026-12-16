@@ -1,11 +1,27 @@
-# Starmind / Starlink Tracker
+# Star Tracker
 
-A live tracker for SpaceX's space infrastructure: the **Starlink** broadband
-constellation and **Starmind**, SpaceX's orbital AI data center program built
-with Nvidia. A **Deals** tab tracks SpaceX's third-party AI compute contracts
-(Colossus data center leases), and a **Scale** tab visualizes the Kardashev
-scale (planet → star → galaxy) as a scroll-driven zoom through two short
-videos.
+Star Tracker covers SpaceX's space infrastructure and Tesla's Robotaxi rollout.
+Use the site switcher to open either dashboard.
+
+- **SpaceX** tracks the Starlink broadband constellation and Starmind, SpaceX's
+  orbital AI data center program with Nvidia. The **Deals** tab tracks AI compute
+  contracts, and **Scale** is a scroll-driven tour of the Kardashev scale.
+- **Tesla** tracks Robotaxi service and testing by city, Texas fleet registrations,
+  mileage, safety reports, news, and estimated economics.
+
+## Tesla Robotaxi dashboard
+
+Select **Tesla** in the site switcher to open the **Robotaxi** tab.
+
+- The deployment map and **Cities & status** show where public rides are
+  available and where Tesla has been testing, received permits, or announced
+  plans.
+- Fleet charts show Texas registrations, including the Cybercab count. The
+  dashboard shows reported quarterly paid miles and separately labeled estimates
+  for cumulative FSD and autonomous Robotaxi miles.
+- **Safety & regulation** lists NHTSA incident reports, investigations, and
+  permits. **News** pulls in recent publisher coverage, and **Economics** lets
+  you explore estimated fares and costs.
 
 ## Data sources
 
@@ -25,6 +41,18 @@ videos.
   citing Kardashev's original 1964 thresholds as restated by Britannica/
   Space.com. The Scale tab's videos/poster images live under `public/videos/`
   and `public/images/kardashev/` rather than in this data file.
+- **Robotaxi fleet registrations** come from the Texas DMV registry via
+  [FSD Database](https://fsddb.com/robotaxi?service=tesla-robotaxi). A cited
+  snapshot is used when the feed is unavailable. Registration counts measure
+  registered vehicles. The number actively carrying passengers is undisclosed.
+- **Robotaxi safety and news** come from the
+  [NHTSA automated-driving crash dataset](https://static.nhtsa.gov/odi/ffdd/sgo-2021-01/SGO-2021-01_Incident_Reports_ADS.csv)
+  and publisher RSS feeds. [Safety fetcher](./lib/data/nhtsaRobotaxi.ts) ·
+  [News fetcher](./lib/data/robotaxiNews.ts)
+- **Robotaxi rollout, mileage, and economics** use cited public observations,
+  filings, and model inputs. The mileage counters display projections from
+  dated readings. [Rollout and mileage data](./lib/data/robotaxiStatic.ts) ·
+  [Economics inputs](./lib/data/robotaxiEconomics.ts)
 
 None of the "manual" files should ever contain invented numbers — only
 publicly confirmed facts, with a `lastUpdated` date.
@@ -35,7 +63,8 @@ publicly confirmed facts, with a `lastUpdated` date.
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) and use the SpaceX and Tesla
+buttons to switch dashboards.
 
 ### Feature flags
 
