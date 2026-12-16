@@ -43,6 +43,7 @@ MEDIA_SUFFIXES = IMAGE_SUFFIXES | VIDEO_SUFFIXES
 ASSET_SUFFIXES = MEDIA_SUFFIXES | {".car", ".pak"}
 MEDIA_PREVIEW_LIMIT = 12
 COMPILED_STRING_LIMIT = 6
+ENDPOINT_REFERENCE_LIMIT = 16
 BUILD_OS_KEY = "BuildMachineOSBuild"
 BUILD_FIELDS = {BUILD_OS_KEY, "CFBundleShortVersionString", "CFBundleVersion", "GITHash", "TSLA_BUILT_TIME"}
 TEXT_ERRORS = (ValueError, plistlib.InvalidFileException, TypeError, ExpatError)
@@ -361,6 +362,7 @@ def brief(previous, current, changes, app_info, build_os, old_bundles, new_bundl
 
 def compiled_string_highlights(previous, current, before, after, old, new):
     lines = []
+    references = []
     binaries = (
         ("Compiled Hermes bundle", "App/main.jsbundle", "App/main.jsbundle", hermes_strings),
         ("Main native executable", f"App/{old.executable}", f"App/{new.executable}", native_strings),
@@ -371,12 +373,13 @@ def compiled_string_highlights(previous, current, before, after, old, new):
             continue
         path = codes([new_path if new_entry else old_path])
         try:
-            previous_strings = binary_strings(previous, old_entry, read_strings)
-            current_strings = binary_strings(current, new_entry, read_strings)
+            previous_strings, old_references = binary_strings(previous, old_entry, read_strings)
+            current_strings, new_references = binary_strings(current, new_entry, read_strings)
         except ValueError as error:
             lines.append(f"- **{label}** · {path}. String comparison unavailable ({error}).")
             continue
 
+        references.append((label, path, old_references, new_references))
         lines.append(f"- **{label}** · {path}")
         for direction, source, other in (("Added", current_strings, previous_strings),
                                          ("Removed", previous_strings, current_strings)):
@@ -389,7 +392,34 @@ def compiled_string_highlights(previous, current, before, after, old, new):
         return []
     return ["### Compiled string highlights", "",
             "Selected labels and identifiers matched by a feature-word filter. These are clues about the build.",
-            "", *lines, ""]
+            "", *lines, "", *endpoint_reference_highlights(references)]
+
+
+def endpoint_reference_highlights(references):
+    lines = ["### Endpoint references", "",
+             "Literal URLs and paths show text in the bundle. Constants and action identifiers describe intent.",
+             "", "The comparison uses static strings and does not verify network calls.", ""]
+    for label, path, old_references, new_references in references:
+        groups = []
+        for category in ("Literal URLs", "Literal paths", "Named constants", "Action identifiers"):
+            removed = old_references.get(category, set()) - new_references.get(category, set())
+            added = new_references.get(category, set()) - old_references.get(category, set())
+            if added or removed:
+                groups.append(f"  - **{category}**")
+                for direction, values in (("Added", added), ("Removed", removed)):
+                    shown = sorted(values)
+                    examples = codes(shown[:ENDPOINT_REFERENCE_LIMIT])
+                    if len(shown) > ENDPOINT_REFERENCE_LIMIT:
+                        examples += f" · {len(shown) - ENDPOINT_REFERENCE_LIMIT:,} more"
+                    detail = f" · {examples}" if examples else ""
+                    groups.append(f"    - **{direction}** · {len(shown):,}{detail}")
+        if groups:
+            lines.extend([f"- **{label}** · {path}", *groups])
+    if not references:
+        lines.append("No changed binary could be compared for endpoint references.")
+    elif len(lines) == 6:
+        lines.append("No changed endpoint references matched the filter in the readable binary data.")
+    return [*lines, ""]
 
 
 def preview_images(groups):

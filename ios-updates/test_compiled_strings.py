@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from compiled_strings import HERMES_MAGIC, MACHO_64_LE, hermes_strings, native_strings
+from compiled_strings import HERMES_MAGIC, MACHO_64_LE, endpoint_reference, hermes_strings, native_strings
 from ipa_diff import read_release, write_report
 
 
@@ -69,6 +69,37 @@ class CompiledStringsTest(unittest.TestCase):
             self.assertIn(f"<code>{value}</code>", highlights)
         for value in ("Open cabin", "Robotaxi access token"):
             self.assertNotIn(value, highlights)
+
+    def test_report_separates_endpoint_evidence_and_excludes_query_values(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            native = native_executable("Unlock vehicle")
+            old = make_ipa(folder / "old.ipa", "Sample", "1",
+                           hermes_bundle("/api/v1/ride", "VEHICLE_RIDE_ENDPOINT"), native)
+            new = make_ipa(folder / "new.ipa", "Sample", "2",
+                           hermes_bundle("https://api.sample.com/v2/rides", "VehicleUpdateRideAction",
+                                         "/api/v2/rides?access_token=hidden"), native)
+            path = folder / "report.md"
+            write_report(old, new, "Sample", path)
+            markdown = path.read_text(encoding="utf-8").split("### Endpoint references", 1)[1]
+
+        expected = (
+            "Literal URLs**\n    - **Added** · 1 · <code>https://api.sample.com/v2/rides</code>",
+            "Literal paths**\n    - **Added** · 0\n    - **Removed** · 1 · <code>/api/v1/ride</code>",
+            "Named constants**\n    - **Added** · 0\n    - **Removed** · 1 · <code>VEHICLE_RIDE_ENDPOINT</code>",
+            "Action identifiers**\n    - **Added** · 1 · <code>VehicleUpdateRideAction</code>",
+        )
+        for entry in expected:
+            self.assertIn(entry, markdown)
+        self.assertNotIn("access_token", markdown)
+
+    def test_endpoint_filter_omits_non_api_urls_and_account_specific_paths(self):
+        for value in ("https://sample.com/help", "https://api.internal.example.org/v2/rides",
+                      "https://user:pass@api.sample.com/v2/rides", "/api/v1/rides/123456789",
+                      "/api/v1/rides/284b5f29-b05f-4754-a363-44a86b1871e0"):
+            with self.subTest(value=value):
+                self.assertIsNone(endpoint_reference(value))
+
 
     def test_encrypted_native_section_is_not_compared(self):
         binary = native_executable("Unlock vehicle", encrypted=True)

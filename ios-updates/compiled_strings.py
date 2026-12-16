@@ -1,5 +1,6 @@
 """Read selected strings from compiled files as shipped in an IPA."""
 
+from collections import defaultdict
 import re
 from struct import iter_unpack, unpack_from
 
@@ -33,6 +34,19 @@ WORD = re.compile(r"[A-Z]+(?=[A-Z][a-z]|\b|_)|[A-Z]?[a-z]+|[A-Z]+", re.ASCII)
 NATIVE_STRING = re.compile(rb"(?:\A|(?<=\x00))[\x20-\x7e]{6,120}(?=\x00)")
 
 
+ENDPOINT_SEGMENT = r"[A-Za-z0-9._-]+"
+ENDPOINT_PATH = re.compile(rf"(?:/api(?:/v[0-9]+)?|/v[0-9]+)(?:/{ENDPOINT_SEGMENT})+/?"
+                           rf"|/graphql(?:/{ENDPOINT_SEGMENT})*/?")
+ENDPOINT_URL = re.compile(rf"https://(?P<host>(?:[a-z0-9-]+\.)+[a-z]{{2,}})"
+                          rf"(?P<path>(?:/{ENDPOINT_SEGMENT})+/?)", re.IGNORECASE)
+ENDPOINT_CONSTANT = re.compile(r"[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_ENDPOINT(?:_PATH|_URL)?")
+ACTION_IDENTIFIER = re.compile(r"[A-Z][A-Za-z0-9]*Action")
+ENDPOINT_SENSITIVE = re.compile(
+    r"(?i)password|credential|secret|token|session[_-]?id|[a-f0-9]{8}-[a-f0-9]{4}-"
+    r"[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}|(?:^|[/._-])(?:[0-9]{7,}|[a-f0-9]{16,})(?:$|[/._-])"
+)
+
+
 def string_score(value):
     if not 6 <= len(value) <= MAX_STRING_LENGTH or not LABEL.fullmatch(value):
         return 0
@@ -45,7 +59,29 @@ def string_score(value):
 
 
 def ranked_strings(values):
-    return {value: score for value in set(values) if (score := string_score(value))}
+    return {value: score for value in values if (score := string_score(value))}
+
+
+def endpoint_reference(value):
+    if not value.isascii() or ENDPOINT_SENSITIVE.search(value):
+        return None
+    if ENDPOINT_CONSTANT.fullmatch(value):
+        return "Named constants"
+    if ACTION_IDENTIFIER.fullmatch(value) and feature_words(value):
+        return "Action identifiers"
+    if ENDPOINT_PATH.fullmatch(value):
+        return "Literal paths"
+    url = ENDPOINT_URL.fullmatch(value)
+    if url and (ENDPOINT_PATH.fullmatch(url["path"]) or url["host"].lower().startswith("api.")):
+        host = url["host"].lower()
+        private_labels = {"example", "internal", "invalid", "local", "localhost", "staging", "test"}
+        if not private_labels.intersection(host.split(".")):
+            return "Literal URLs"
+    return None
+
+
+def feature_words(value):
+    return {word.lower() for word in WORD.findall(value)} & FEATURE_WORDS
 
 
 def read_at(source, offset, size):
@@ -133,6 +169,11 @@ def native_strings(source, file_size):
 
 def binary_strings(archive, entry, read_strings):
     if entry is None:
-        return {}
+        return {}, {}
     with archive.open(entry.name) as source:
-        return ranked_strings(read_strings(source, entry.size))
+        values = set(read_strings(source, entry.size))
+    references = defaultdict(set)
+    for value in values:
+        if category := endpoint_reference(value):
+            references[category].add(value)
+    return ranked_strings(values), references
