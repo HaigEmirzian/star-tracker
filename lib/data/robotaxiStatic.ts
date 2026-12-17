@@ -55,6 +55,11 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
     // https://www.notateslaapp.com/news/4844/tesla-extends-robotaxi-hours-again-now-until-midnight
     evidence: [
       {
+        value: "2026-12-17 — Round Rock police shared preliminary crash findings",
+        source: "https://www.wsj.com/business/autos/tesla-cybercab-crashes-in-austin-suburb-after-taking-evasive-action-4d3b0016",
+        sourceLabel: "WSJ — Round Rock police update on the Dec. 15 Cybercab crash",
+      },
+      {
         value: "2026-12-03",
         source: "https://x.com/elonmusk/status/2128358917470318873",
         sourceLabel: "Elon Musk — Dec. 3 highway rollout statement",
@@ -71,7 +76,7 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
       },
     ],
     notes:
-      "First city to run unsupervised. Public Cybercab rides opened in a limited Austin geofence on 2026-09-04. On 2026-10-17, Tesla app notifications reported Cybercab rides available until midnight local time. On 2026-12-03, Musk said highway operations were coming soon in response to an Austin Robotaxi update. He gave no start date, routes, or vehicle details. On 2026-12-14, Tesla announced two private Robotaxi-only Supercharger sites in Austin with 96 and 24 stalls, for 120 dedicated charging stalls.",
+      "First city to run unsupervised. Public Cybercab rides opened in a limited Austin geofence on 2026-09-04. On 2026-10-17, Tesla app notifications reported Cybercab rides available until midnight local time. On 2026-12-03, Musk said highway operations were coming soon in response to an Austin Robotaxi update. He gave no start date, routes, or vehicle details. On 2026-12-14, Tesla announced two private Robotaxi-only Supercharger sites in Austin with 96 and 24 stalls, for 120 dedicated charging stalls. On Dec. 17, Round Rock police told The Wall Street Journal that an unoccupied Cybercab took evasive action before striking a barrier on Dec. 15. Police sought onboard footage from Tesla and were still investigating why the vehicle took evasive action.",
   },
   {
     id: "dallas",
