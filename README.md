@@ -182,8 +182,11 @@ that changed and use runtime evidence to confirm whether a feature is active.
 #### Scheduled GitHub Actions reports
 
 The [Tesla and Robotaxi App Updates workflow](./.github/workflows/tesla-and-robotaxi-app-updates.yml)
-checks the US App Store iPhone and iPad IPAs at minute 17 of every hour on
-GitHub-hosted runners. Tesla and Robotaxi use separate jobs and checkpoints
+checks the US App Store iPhone and iPad IPAs on GitHub-hosted runners. Vercel
+Schedules checks hourly and dispatches both apps on `main` when
+there is no active full run or successful full run started in the last hour.
+Failed runs and single-app manual runs do not satisfy that check. Tesla and
+Robotaxi use separate jobs and checkpoints
 for each platform. Bundled companion apps, including Tesla's Apple Watch app,
 are checked inside their parent IPA. Devices that run a compatible iPad app
 may share that package. The scheduled matrix includes platforms with a
@@ -228,9 +231,15 @@ gh secret set IOS_IPA_REPORT_PASSPHRASE --env ios-app-reports
 
 Use the `ipatool` keychain passphrase for the second secret and a separate
 strong passphrase for the third. Run **Tesla and Robotaxi App Updates**
-manually from the Actions tab to verify the jobs, then enable the schedule with
-`gh variable set IOS_IPA_WATCH_ENABLED --body true`. If Apple asks you to sign
-in again, refresh the saved session and replace `IPATOOL_STATE_B64`.
+manually from the Actions tab to verify the jobs. If Apple asks you to sign in
+again, refresh the saved session and replace `IPATOOL_STATE_B64`.
+
+Before deploying the schedule, add two sensitive variables to the Vercel
+project's **Production** environment. Set `CRON_SECRET` to a random secret
+that Vercel will send to the schedule handler. Set `IOS_APP_UPDATES_GITHUB_TOKEN`
+to a fine-grained GitHub token scoped to this repository with **Actions: Read
+and write**. After deploying, open **Schedules → ios-app-updates** in Vercel
+to run the schedule on demand, check its history, or pause automatic runs.
 
 When a report is produced, download and unpack its app- and platform-specific
 Actions artifact. Decrypt

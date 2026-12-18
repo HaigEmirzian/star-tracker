@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="238" viewBox="0 0 840 238" role="img" aria-label="Hourly Vercel schedule skips when a full check is active or recently succeeded and dispatches GitHub Actions otherwise">
+<rect width="840" height="238" rx="16" fill="#f0f4fa"/>
+<g font-family="system-ui, sans-serif" fill="#15223a">
+<text x="28" y="41" font-size="23" font-weight="700">Tesla and Robotaxi App Updates</text>
+<g fill="white" stroke="#9bacbf"><rect x="28" y="92" width="183" height="83" rx="10"/><rect x="253" y="92" width="280" height="83" rx="10"/><rect x="575" y="63" width="237" height="60" rx="10"/><rect x="575" y="145" width="237" height="60" rx="10"/></g>
+<g fill="none" stroke="#657892" stroke-width="2"><path d="M211 134h42m-8-5 8 5-8 5M533 134h20V93h22m-8-5 8 5-8 5M553 134v41h22m-8-5 8 5-8 5"/></g>
+<g text-anchor="middle"><text x="119" y="128" font-size="17" font-weight="700">Vercel Schedules</text><text x="119" y="152" font-size="15">Once an hour</text><text x="393" y="128" font-size="17" font-weight="700">Check GitHub run history</text><text x="393" y="152" font-size="15">Active or successful in the last hour?</text><text x="693" y="99" font-size="16" font-weight="700">Yes · skip this check</text><text x="693" y="181" font-size="16" font-weight="700">No · dispatch both apps</text></g>
+</g></svg>
