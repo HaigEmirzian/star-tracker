@@ -270,9 +270,21 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
     evidence: [
       { value: "2026-09-10", source: "https://tollbit.gothamist.com/news/autonomous-tesla-cybercabs-hit-the-streets-of-new-york-city", sourceLabel: "Gothamist - NYC DOT confirms supervised testing" },
       { value: "Prior SI operator listing", source: "https://www.tesla.com/careers/search/job/ai-vehicle-operator-self-driving--266086", sourceLabel: "Tesla Careers - Flushing, req. 266086" },
-      { value: "Prior SI operator listing", source: "https://www.tesla.com/hu_HU/careers/search/job/ai-safety-operator-271857", sourceLabel: "Tesla Careers - Englewood, req. 271857" },
     ],
-    notes: "NYC DOT confirmed supervised self-driving testing in New York City in September. Tesla also advertised operators in Flushing and Englewood; testing in New Jersey itself is unconfirmed.",
+    notes: "NYC DOT confirmed supervised self-driving testing in New York City in September. Tesla also advertised a vehicle operator role in Flushing.",
+  },
+  {
+    id: "north-jersey",
+    city: "North Jersey",
+    state: "NJ",
+    status: "sighted",
+    launchDate: null,
+    evidence: [
+      { value: "2026-10-14", source: "https://www.cybercab.news/article/cities-cybercab-north-bergen-nj-oct14", sourceLabel: "CyberCab.News - North Bergen charging sighting" },
+      { value: "2026-12-01", source: "https://www.teapawt.org/teslainvest_01/status/2127776545800630399", sourceLabel: "Tesla Invest - New Jersey road footage" },
+      { value: "Prior operator listing", source: "https://www.linkedin.com/jobs/view/ai-safety-operator-at-tesla-4420215682", sourceLabel: "Tesla job listing - Englewood AI Safety Operator" },
+    ],
+    notes: "A Cybercab was photographed charging in North Bergen in October. Community footage showed one on a New Jersey road in December, and Tesla previously advertised an AI Safety Operator role in Englewood. A local testing program and public Robotaxi service remain unconfirmed.",
   },
   {
     id: "boston",
@@ -783,4 +795,4 @@ export const notDisclosed = [
   "Incidents per mile — NHTSA's ADS reports cover all Tesla autonomous operation while Tesla's mileage figures cover paid miles only, so the two cannot be divided into a rate",
 ];
 
-export const robotaxiLastUpdated = "2026-12-16";
+export const robotaxiLastUpdated = "2026-12-18";
