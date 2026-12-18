@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "ios-app-updates": {
+      "schedule": "17 * * * *",
+      "path": "/api/schedules/ios-app-updates",
+      "requestMethod": "POST"
+    }
+  }
+}
