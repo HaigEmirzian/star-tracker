@@ -269,9 +269,10 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
     launchDate: null,
     evidence: [
       { value: "2026-09-10", source: "https://tollbit.gothamist.com/news/autonomous-tesla-cybercabs-hit-the-streets-of-new-york-city", sourceLabel: "Gothamist - NYC DOT confirms supervised testing" },
+      { value: "2026-12-18", source: "https://www.nyc.gov/mayors-office/news/2026/12/mayor-mamdani-launches-robotaxi-task-force--tightens-testing-rul", sourceLabel: "NYC Mayor’s Office - AV testing rules and task force, Dec. 18" },
       { value: "Prior SI operator listing", source: "https://www.tesla.com/careers/search/job/ai-vehicle-operator-self-driving--266086", sourceLabel: "Tesla Careers - Flushing, req. 266086" },
     ],
-    notes: "NYC DOT confirmed supervised self-driving testing in New York City in September. Tesla also advertised a vehicle operator role in Flushing.",
+    notes: "NYC DOT confirmed Tesla was testing supervised driver assistance in September. Tesla also advertised a vehicle operator role in Flushing. On Dec. 18, the city tightened AV testing rules, expanded reporting, and launched a task force to study commercial Robotaxi service. The city said Waymo was the only AV testing applicant or permit holder to date, and no company had permission to operate commercial Robotaxi service.",
   },
   {
     id: "north-jersey",
