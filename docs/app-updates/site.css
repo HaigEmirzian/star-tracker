@@ -1,0 +1,117 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f5f2ee;
+  background: #101114;
+  --surface: #17191e;
+  --line: #35373e;
+  --muted: #bbbcc6;
+  --accent: #ffa58e;
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; }
+
+main {
+  width: min(100% - 2rem, 46rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 7vw, 5rem) 3.5rem;
+}
+
+.masthead {
+  border-top: 2px solid var(--accent);
+  margin-bottom: 2rem;
+  padding-top: 1.6rem;
+}
+
+h1 {
+  font-size: clamp(2.2rem, 7vw, 4rem);
+  letter-spacing: -.055em;
+  line-height: 1.03;
+  margin: 0;
+}
+
+h1 span { color: var(--accent); }
+
+p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.masthead p { margin-block: .9rem 1.2rem; }
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .65rem;
+}
+
+a { color: var(--accent); }
+
+a:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+nav a {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: inherit;
+  padding: .42rem .85rem;
+  text-decoration: none;
+}
+
+nav a:hover { border-color: var(--accent); }
+
+article {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  margin-bottom: 1rem;
+  padding: clamp(1rem, 3.8vw, 1.55rem);
+  scroll-margin-top: 1rem;
+}
+
+article:target { border-color: var(--accent); }
+
+.release {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem 1rem;
+  justify-content: space-between;
+  margin-bottom: .85rem;
+}
+
+h2 {
+  font-size: clamp(1.35rem, 4vw, 1.7rem);
+  letter-spacing: -.035em;
+  margin: 0;
+}
+
+.version {
+  color: var(--muted);
+  font-family: ui-monospace, monospace;
+  font-size: .9rem;
+}
+
+details {
+  border-block: 1px solid var(--line);
+  padding-block: .78rem;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+summary::marker { color: var(--accent); }
+
+details p { margin: .55rem 0 .1rem; }
+
+.store-link {
+  display: inline-block;
+  margin-top: .85rem;
+  text-underline-offset: .2em;
+}

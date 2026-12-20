@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import RobotaxiPanel, { type RobotaxiPanelProps } from "@/components/tabs/tesla/RobotaxiPanel";
 
@@ -102,12 +100,6 @@ export default function TeslaTabSwitcher({ robotaxiData, siteToggle }: TeslaTabS
             </button>
           ))}
         </div>
-        <Link
-          href="/app-updates"
-          className="ml-3 inline-flex min-h-10 items-center rounded-full border border-white/15 px-4 text-sm font-medium text-white/75 hover:bg-white/10 hover:text-white"
-        >
-          App updates
-        </Link>
       </TrackerNavigation>
 
       <div role="tabpanel" id={`tesla-panel-${tab}`} aria-labelledby={`tesla-tab-${tab}`}>

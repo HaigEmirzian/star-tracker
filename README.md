@@ -9,14 +9,6 @@ Use the site switcher to open either dashboard.
 - **Tesla** tracks Robotaxi service and testing by city, Texas fleet registrations,
   mileage, safety reports, news, and estimated economics.
 
-## iOS app updates
-
-Open **App updates** from the Tesla dashboard, or visit `/app-updates`. The
-archive summarizes public Tesla and Robotaxi App Store release notes. To add
-a version, add an entry to `app/app-updates/releases.ts` with its App Store
-source and confirmed changes. Keep extracted artwork, raw IPA reports, and
-login data outside the public archive.
-
 ## Tesla Robotaxi dashboard
 
 Select **Tesla** in the site switcher to open the **Robotaxi** tab.
@@ -98,6 +90,13 @@ Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new) â
 ## Subprojects
 
 - [SEC EDGAR monitor](./sec-edgar-monitor/monitor.py) â€” run this standalone Python script to open setup, enter your email and SMTP app password, and start monitoring Tesla and SpaceX filings. Requires Python 3.9+ with tkinter; no additional packages. Keep the window open and PC awake. Filing history and logs are saved in `state/` beside the script.
+
+### Tesla and Robotaxi app updates
+
+[Read the latest iOS release reports](https://haigemirzian.github.io/star-tracker/)
+on GitHub Pages. The page shows one release per app. To publish the next release,
+replace that app's version and summary in [the reports page](./docs/app-updates/index.html).
+The Pages workflow publishes the page after the change lands on the main branch.
 
 ### Tesla and Robotaxi iOS update diffs
 
