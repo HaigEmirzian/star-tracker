@@ -9,6 +9,14 @@ Use the site switcher to open either dashboard.
 - **Tesla** tracks Robotaxi service and testing by city, Texas fleet registrations,
   mileage, safety reports, news, and estimated economics.
 
+## iOS app updates
+
+Open **App updates** from the Tesla dashboard, or visit `/app-updates`. The
+archive summarizes public Tesla and Robotaxi App Store release notes. To add
+a version, add an entry to `app/app-updates/releases.ts` with its App Store
+source and confirmed changes. Keep extracted artwork, raw IPA reports, and
+login data outside the public archive.
+
 ## Tesla Robotaxi dashboard
 
 Select **Tesla** in the site switcher to open the **Robotaxi** tab.
