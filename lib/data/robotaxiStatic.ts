@@ -674,10 +674,10 @@ export const fsdAttachRate: CitedFigure<number> = {
 };
 
 export const fsdCumulativeMiles: CitedFigure<number> = {
-  value: 18_929_679_042,
+  value: 19_410_556_324,
   source: "https://www.tesla.com/fsd/safety",
-  sourceLabel: "Tesla FSD (Supervised) Vehicle Safety Report - Dec 15, 2026",
-  note: "Tesla’s public counter displayed this estimate at 08:24:06.473 UTC on December 15, 2026.",
+  sourceLabel: "Tesla FSD (Supervised) Vehicle Safety Report - Dec 25, 2026",
+  note: "Tesla’s public counter displayed this estimate at 23:24:44.990 UTC on December 25, 2026.",
 };
 
 // Periodically recalibrate against dated observations of Tesla's public FSD
@@ -685,12 +685,12 @@ export const fsdCumulativeMiles: CitedFigure<number> = {
 // measured counter delta; it must never be presented as live telemetry.
 export const fsdMilesAnchor = {
   miles: fsdCumulativeMiles,
-  asOfIso: "2026-12-15T08:24:06.473Z",
+  asOfIso: "2026-12-25T23:24:44.990Z",
   milesPerDay: {
-    value: 45_268_288,
-    source: "https://fsd-fakten.ch/",
-    sourceLabel: "FSD Fakten / Tesla - Dec 8–15 estimated daily growth",
-    note: "Estimated from the December 15 Tesla observation and FSD Fakten’s December 8 observation of 18,611,162,946 miles at 07:32 UTC (https://fsd-fakten.ch/). These are observations of Tesla’s public estimate.",
+    value: 45_257_139,
+    source: "https://www.tesla.com/fsd/safety",
+    sourceLabel: "Tesla FSD (Supervised) Vehicle Safety Report - Dec 15–25 estimated daily growth",
+    note: "Estimated from Tesla’s public counter readings of 18,929,679,042 miles at 08:24:06.473 UTC on December 15 and 19,410,556,324 miles at 23:24:44.990 UTC on December 25, 2026.",
   } as CitedFigure<number>,
 };
 
