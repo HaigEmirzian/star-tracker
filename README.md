@@ -136,14 +136,8 @@ The scripts read version and build from `Info.plist`, so manually named IPAs
 also work. Version parts are compared as integers, so `1.10.0` follows `1.9.0`.
 For the same version, a higher build number is a newer release.
 
-The local scripts default to `--platform iphone`. Select `ipad`, `watchos`,
-`visionos`, or `appletv` to request a different package. For example,
-`python3 ios-updates/tesla_app_version_diff.py --platform ipad` downloads an
-iPad IPA. Non-iPhone IPAs and reports go in platform subdirectories, such as
-`ios-updates/ipas/ipad/` and `ios-updates/reports/ipad/`. Use the same platform
-with `--local` when comparing saved IPAs.
-
-Use `--local` to compare the two newest local releases for the selected app
+The local scripts default to iPhone. Use `--local` to compare the two newest
+iPhone builds for the selected app
 without downloading. The report in `ios-updates/reports/` starts with a brief
 covering app components, main app settings, new English string keys, and asset
 groups. Plists whose only decoded change is `BuildMachineOSBuild` share one
@@ -182,16 +176,11 @@ that changed and use runtime evidence to confirm whether a feature is active.
 #### Scheduled GitHub Actions reports
 
 The [Tesla and Robotaxi App Updates workflow](./.github/workflows/tesla-and-robotaxi-app-updates.yml)
-checks the US App Store iPhone and iPad IPAs on GitHub-hosted runners. Vercel
-Schedules checks hourly and dispatches both apps on `main` when
-there is no active full run or successful full run started in the last hour.
-Failed runs and single-app manual runs do not satisfy that check. Tesla and
-Robotaxi use separate jobs and checkpoints
-for each platform. Bundled companion apps, including Tesla's Apple Watch app,
-are checked inside their parent IPA. Devices that run a compatible iPad app
-may share that package. The scheduled matrix includes platforms with a
-confirmed downloadable IPA. Native macOS `.pkg` packages and Android releases
-are outside the IPA workflow.
+checks only the US App Store iPhone IPA for each app. Vercel Schedules checks
+hourly and dispatches both apps on `main` when there is no active full run or
+successful full run started in the last hour. Failed runs and single-app manual
+runs do not satisfy that check. Tesla and Robotaxi have independent jobs and
+checkpoints. Each job can produce one encrypted iPhone artifact per run.
 
 Once a checkpoint exists, each job reports every distinct build that Apple
 has started serving since that checkpoint. App Store IDs that point to the
@@ -241,7 +230,7 @@ to a fine-grained GitHub token scoped to this repository with **Actions: Read
 and write**. After deploying, open **Schedules → ios-app-updates** in Vercel
 to run the schedule on demand, check its history, or pause automatic runs.
 
-When a report is produced, download and unpack its app- and platform-specific
+When a report is produced, download and unpack the corresponding iPhone
 Actions artifact. Decrypt
 the included `.tar.gz.gpg` file with the report passphrase and extract the
 resulting archive. Keep the report and companion media together when opening

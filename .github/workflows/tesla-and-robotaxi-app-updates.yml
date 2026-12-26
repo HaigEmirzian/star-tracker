@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   compare:
-    name: ${{ matrix.app }} App Store check (${{ matrix.platform }})
+    name: ${{ matrix.app }} App Store check (iPhone)
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     environment: ios-app-reports
     runs-on: ubuntu-24.04
@@ -24,15 +24,13 @@ jobs:
       fail-fast: false
       matrix:
         app: ${{ fromJSON(inputs.app == 'Tesla' && '["Tesla"]' || inputs.app == 'Robotaxi' && '["Robotaxi"]' || '["Tesla","Robotaxi"]') }}
-        platform: [iphone, ipad]
     concurrency:
-      group: ipa-diff-${{ matrix.app }}-${{ matrix.platform }}
+      group: ipa-diff-${{ matrix.app }}-iphone
       cancel-in-progress: false
     env:
       APP_NAME: ${{ matrix.app }}
-      PLATFORM: ${{ matrix.platform }}
-      STATE_PATH: .cache/ipa-watch/${{ matrix.app }}-${{ matrix.platform }}.json
-      CACHE_KEY: ipa-watch-v2-${{ matrix.app }}-${{ matrix.platform }}-${{ github.run_id }}-${{ github.run_attempt }}
+      STATE_PATH: .cache/ipa-watch/${{ matrix.app }}-iphone.json
+      CACHE_KEY: ipa-watch-v2-${{ matrix.app }}-iphone-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,7 +41,7 @@ jobs:
         with:
           path: ${{ env.STATE_PATH }}
           key: ${{ env.CACHE_KEY }}
-          restore-keys: ipa-watch-v2-${{ matrix.app }}-${{ matrix.platform }}-
+          restore-keys: ipa-watch-v2-${{ matrix.app }}-iphone-
 
       - name: Install verified ipatool release
         shell: bash
@@ -96,14 +94,14 @@ jobs:
           previous="$(cat "$STATE_PATH" 2>/dev/null || true)"
           reports="$RUNNER_TEMP/ipa-reports"
           env -u IOS_IPA_REPORT_PASSPHRASE python3 ios-updates/watch_app_store.py "$APP_NAME" \
-            --platform "$PLATFORM" --state "$STATE_PATH" --report-dir "$reports" | tee -a "$GITHUB_STEP_SUMMARY"
+            --platform iphone --state "$STATE_PATH" --report-dir "$reports" | tee -a "$GITHUB_STEP_SUMMARY"
           unset IPATOOL_KEYCHAIN_PASSPHRASE
           if [[ -d "$reports" ]]; then
             tar -C "$reports" -czf - . | gpg --batch --yes --pinentry-mode loopback \
               --passphrase-fd 3 --cipher-algo AES256 --symmetric \
-              --output "$RUNNER_TEMP/$APP_NAME-$PLATFORM-report.tar.gz.gpg" 3<<<"$IOS_IPA_REPORT_PASSPHRASE"
+              --output "$RUNNER_TEMP/$APP_NAME-iphone-report.tar.gz.gpg" 3<<<"$IOS_IPA_REPORT_PASSPHRASE"
             echo 'report=true' >> "$GITHUB_OUTPUT"
-            printf '\nDownload the encrypted %s %s report artifact to view the highlights and images.\n' "$APP_NAME" "$PLATFORM" >> "$GITHUB_STEP_SUMMARY"
+            printf '\nDownload the encrypted %s iPhone report artifact to view the highlights and images.\n' "$APP_NAME" >> "$GITHUB_STEP_SUMMARY"
           fi
           if [[ -f "$STATE_PATH" && "$(cat "$STATE_PATH")" != "$previous" ]]; then
             echo 'updated=true' >> "$GITHUB_OUTPUT"
@@ -113,8 +111,8 @@ jobs:
         if: steps.check.outputs.report == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.app }}-${{ matrix.platform }}-report
-          path: ${{ runner.temp }}/${{ matrix.app }}-${{ matrix.platform }}-report.tar.gz.gpg
+          name: ${{ matrix.app }}-iphone-report
+          path: ${{ runner.temp }}/${{ matrix.app }}-iphone-report.tar.gz.gpg
           if-no-files-found: error
           retention-days: 30
 
