@@ -152,6 +152,9 @@ nav {
   padding: .5rem;
 }
 
+/* The dashboard already provides site navigation above its release notes frame. */
+#embedded:target { display: none; }
+
 nav a {
   font-weight: 700;
   font-size: .82rem;

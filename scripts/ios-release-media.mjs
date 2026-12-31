@@ -75,6 +75,7 @@ if (!title) throw new Error("Expected a release title for " + app);
 const galleryName = app + "-media.html";
 const nav = [
   '  <nav>',
+  '    <a href="/">Home</a>',
   '    <a href="index.html">iOS Release Notes</a>',
   '    <a href="' + galleryName + '">View all media</a>',
   '  </nav>',
@@ -93,6 +94,7 @@ const gallery = `<!doctype html>
 </head>
 <body>
   <nav>
+    <a href="/">Home</a>
     <a href="index.html">iOS Release Notes</a>
     <a href="${app}.html">${title}</a>
   </nav>

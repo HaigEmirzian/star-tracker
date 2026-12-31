@@ -106,7 +106,7 @@ export default function TeslaTabSwitcher({ robotaxiData, siteToggle }: TeslaTabS
         {tab === "updates" && (
           <iframe
             title="Tesla and Robotaxi iOS release notes"
-            src="/ios-release-notes/index.html"
+            src="/ios-release-notes/index.html#embedded"
             sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
             className="mx-auto block h-[36rem] w-full max-w-[850px] sm:h-[26rem] rounded-xl border border-white/15 bg-[#0e1117]"
           />
