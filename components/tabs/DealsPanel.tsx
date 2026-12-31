@@ -99,7 +99,7 @@ export default function DealsPanel() {
       <div className="grid w-full max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
         <RollupStat label="Disclosed lease value" value={disclosedLeaseValue} format={(v) => `~${usdCompact(v)}`} caption="Potential cumulative lease revenue through 2029." />
         <RollupStat label="Colossus GPUs" value={dealsRollup.colossusGpuCount.value} format={numberFmt} caption={<>Colossus 1 and 2 as of Sep 25, 2026. <a className="underline" href={dealsRollup.colossusOperationalClaim.source}>{dealsRollup.colossusOperationalClaim.value}</a>. Site breakdown undisclosed.</>} />
-        <RollupStat label="Planned Colossus power capacity" value={dealsRollup.colossusCapacityGw.value} format={(v) => `${v} GW`} caption={`Earlier Memphis campus target. ${dealsRollup.colossus2ItPowerForecast.value}`} />
+        <RollupStat label="Planned Colossus power capacity" value={dealsRollup.colossusCapacityGw.value} format={(v) => `${v} GW`} caption={<>Earlier Memphis campus target. {dealsRollup.colossus2ItPowerForecast.value}{" "}<a className="underline" href={dealsRollup.southavenPowerTransition.source}>{dealsRollup.southavenPowerTransition.value}</a></>} />
       </div>
 
       <div className="flex w-full max-w-3xl flex-col gap-4 text-left">
