@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>Robotaxi 26.12.0 · iOS Release Notes</title>
+  <title>Robotaxi 26.12.5 · iOS Release Notes</title>
   <link rel="stylesheet" href="notes.css">
 </head>
 <body>
@@ -13,122 +13,135 @@
     <a href="robotaxi-media.html">View all media</a>
   </nav>
   <main class="wrap">
-    <figure class="cover robotaxi"><span>Robotaxi<br>26.12.0</span><img src="cybercab.webp" alt="Gold Tesla Cybercab"></figure>
+    <figure class="cover robotaxi"><span>Robotaxi<br>26.12.5</span><img src="cybercab.webp" alt="Gold Tesla Cybercab"></figure>
     <article class="article" aria-labelledby="headline">
       <header class="intro">
-        <h1 id="headline">A Cybercab Wi-Fi flow takes shape</h1>
-        <p class="deck">New Wi-Fi screens show how riders could join the vehicle’s hotspot. This update also adds service area alerts and controls for directing cabin airflow.</p>
-        <p class="meta">iPhone · 26.11.5 → 26.12.0 · Builds 7803 → 7830</p>
+        <h1 id="headline">Changing destinations and getting into a Model Y</h1>
+        <p class="deck">New messages describe a route update after a destination change. Two short videos show how to open a Model Y door, and four images point riders to the Pull Over button.</p>
+        <p class="meta">iPhone · 26.12.0 → 26.12.5 · Builds 7830 → 7845</p>
         <p class="report-links"><a href="#media">Added media</a><a href="#endpoints">Endpoint references</a></p>
       </header>
       <section class="block" id="changes">
         <h2>What changed</h2>
         <div class="rows">
           <details class="row" open>
-            <summary>Join the car’s Wi-Fi</summary>
+            <summary>Change the destination</summary>
             <div class="row-body">
-              <p>A new screen invites riders to connect their phone to the car’s hotspot. It includes prompts to turn Wi-Fi back on, reconnect after a drop and check for a weak signal.</p>
+              <p>One prompt asks for a destination. A second message tells riders that the route is updating to the new stop. Together they suggest a rider could change the destination after booking.</p>
               <div class="wording">
                 <p>App wording</p>
-                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Join Cybercab Wi-Fi</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Enter a destination</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Updating Route to New Destination</code></div>
               </div>
             </div>
           </details>
           <details class="row" open>
-            <summary>Get an alert when service arrives</summary>
-            <div class="row-body"><p>If you’re outside the service area, the app has a new prompt to request an alert when rides reach your area. A follow-up message confirms the request.</p></div>
-          </details>
-          <details class="row" open>
-            <summary>Adjust the direction of the air</summary>
-            <div class="row-body"><p>New labels for aiming the vents up or down suggest riders could change where the air blows without changing the temperature.</p></div>
-          </details>
-          <details class="row" open>
-            <summary>Talk to Grok</summary>
+            <summary>Unlock a ride without cell service</summary>
             <div class="row-body">
-              <p>A shorter tap-to-talk prompt gives riders a clearer way to start a conversation with Grok.</p>
-            </div>
-          </details>
-          <details class="row" open>
-            <summary>Pickup, drop-off and pull-over messages</summary>
-            <div class="row-body">
-              <p>The app distinguishes a pickup from a drop-off, a parking stop and a pull-over request. New labels also tell screen reader users when their ride is due to arrive.</p>
-            </div>
-          </details>
-          <details class="row" open>
-            <summary>Removed ride wording</summary>
-            <div class="row-body">
-              <p>The old stop label disappeared from this build. The text change alone doesn’t tell us whether the stop control moved or disappeared.</p>
+              <p>A new pickup prompt explains how Bluetooth lets riders unlock and control the car without a cellular connection. Another prompt describes automatic unlocking on phones with Ultra Wideband.</p>
               <div class="wording">
                 <p>App wording</p>
-                <div class="removed"><b aria-hidden="true">−</b><span class="sr-only">Removed: </span><code>Stop Now</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Allow Bluetooth so you can unlock and control your ride without cell signal.</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Turn on Ultra-Wideband (UWB) to unlock your ride automatically.</code></div>
+              </div>
+            </div>
+          </details>
+          <details class="row" open>
+            <summary>Check the doors, trunk and seat belts</summary>
+            <div class="row-body">
+              <p>The app can now give a specific instruction for an open door, an open trunk or both. A separate message reminds riders to buckle up.</p>
+              <div class="wording">
+                <p>App wording</p>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Close all doors</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Close trunk</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Close all doors and trunk</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Fasten Seatbelts</code></div>
+              </div>
+            </div>
+          </details>
+          <details class="row" open>
+            <summary>Tell when the car is ready</summary>
+            <div class="row-body">
+              <p>The app distinguishes a ride that’s still being prepared from one that can’t start.</p>
+              <div class="wording">
+                <p>App wording</p>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Preparing Ride</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Your ride is almost ready</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>We are unable to start your ride</code></div>
+              </div>
+            </div>
+          </details>
+          <details class="row" open>
+            <summary>Find the door handle and the Pull Over button</summary>
+            <div class="row-body">
+              <p>The two Model Y clips show the handle pivoting out of the door. The new dashboard illustrations highlight where to tap Pull Over. Each comes in light and dark versions. <a href="#media">See the images and videos</a>.</p>
+            </div>
+          </details>
+          <details class="row" open>
+            <summary>Permission prompts and a corrected app name</summary>
+            <div class="row-body">
+              <p>The app drops the permission explanations for Calendar, Reminders and Siri. A message about a failed background request now directs riders to Robotaxi instead of Tesla.</p>
+              <div class="wording">
+                <p>App wording</p>
+                <div class="removed"><b aria-hidden="true">−</b><span class="sr-only">Removed: </span><code>Open the Tesla App to complete your request.</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>Open the Robotaxi app to complete your request.</code></div>
               </div>
             </div>
           </details>
         </div>
       </section>
       <section class="block" id="media">
-        <h2>Added media <span class="total">· 12</span></h2>
-        <p>Each preview groups the available sizes of the same artwork.</p>
+        <h2>Added media <span class="total">· 6</span></h2>
         <div class="gallery">
-          <button type="button" class="tile dark" popovertarget="view-robotaxi-wifi-connected-dark-webp">
-            <img src="media/robotaxi/wifi-connected-dark@2x.webp" alt="" loading="lazy">
-            <span>Wi-Fi connected · dark</span>
-          </button>
-          <figure class="viewer" id="view-robotaxi-wifi-connected-dark-webp" popover="auto">
-            <figcaption><strong>Wi-Fi connected · dark</strong><button type="button" popovertarget="view-robotaxi-wifi-connected-dark-webp" popovertargetaction="hide">Close</button></figcaption>
-            <img src="media/robotaxi/wifi-connected-dark@3x.webp" alt="Wi-Fi connected · dark" loading="lazy">
-            <div><a href="media/robotaxi/wifi-connected-dark@2x.webp" target="_blank" rel="noopener">2× ↗</a> <a href="media/robotaxi/wifi-connected-dark@3x.webp" target="_blank" rel="noopener">3× ↗</a></div>
+          <figure class="tile">
+            <video controls playsinline preload="metadata" aria-label="Model Y door handle · dark" src="media/robotaxi/model-y-door-handle-dark.mp4"></video>
+            <figcaption><a href="media/robotaxi/model-y-door-handle-dark.mp4" target="_blank" rel="noopener">Model Y door handle · dark ↗</a></figcaption>
           </figure>
-          <button type="button" class="tile light" popovertarget="view-robotaxi-wifi-connected-light-webp">
-            <img src="media/robotaxi/wifi-connected-light@2x.webp" alt="" loading="lazy">
-            <span>Wi-Fi connected · light</span>
-          </button>
-          <figure class="viewer" id="view-robotaxi-wifi-connected-light-webp" popover="auto">
-            <figcaption><strong>Wi-Fi connected · light</strong><button type="button" popovertarget="view-robotaxi-wifi-connected-light-webp" popovertargetaction="hide">Close</button></figcaption>
-            <img src="media/robotaxi/wifi-connected-light@3x.webp" alt="Wi-Fi connected · light" loading="lazy">
-            <div><a href="media/robotaxi/wifi-connected-light@2x.webp" target="_blank" rel="noopener">2× ↗</a> <a href="media/robotaxi/wifi-connected-light@3x.webp" target="_blank" rel="noopener">3× ↗</a></div>
+          <figure class="tile">
+            <video controls playsinline preload="metadata" aria-label="Model Y door handle · light" src="media/robotaxi/model-y-door-handle-light.mp4"></video>
+            <figcaption><a href="media/robotaxi/model-y-door-handle-light.mp4" target="_blank" rel="noopener">Model Y door handle · light ↗</a></figcaption>
           </figure>
-          <button type="button" class="tile dark" popovertarget="view-robotaxi-wifi-disabled-dark-webp">
-            <img src="media/robotaxi/wifi-disabled-dark@2x.webp" alt="" loading="lazy">
-            <span>Wi-Fi disabled · dark</span>
+          <button type="button" class="tile dark" popovertarget="view-robotaxi-model-y-pull-over-dark-png">
+            <img src="media/robotaxi/model-y-pull-over-dark.png" alt="" loading="lazy">
+            <span>Model Y pull over · dark</span>
           </button>
-          <figure class="viewer" id="view-robotaxi-wifi-disabled-dark-webp" popover="auto">
-            <figcaption><strong>Wi-Fi disabled · dark</strong><button type="button" popovertarget="view-robotaxi-wifi-disabled-dark-webp" popovertargetaction="hide">Close</button></figcaption>
-            <img src="media/robotaxi/wifi-disabled-dark@3x.webp" alt="Wi-Fi disabled · dark" loading="lazy">
-            <div><a href="media/robotaxi/wifi-disabled-dark@2x.webp" target="_blank" rel="noopener">2× ↗</a> <a href="media/robotaxi/wifi-disabled-dark@3x.webp" target="_blank" rel="noopener">3× ↗</a></div>
+          <figure class="viewer" id="view-robotaxi-model-y-pull-over-dark-png" popover="auto">
+            <figcaption><strong>Model Y pull over · dark</strong><button type="button" popovertarget="view-robotaxi-model-y-pull-over-dark-png" popovertargetaction="hide">Close</button></figcaption>
+            <img src="media/robotaxi/model-y-pull-over-dark.png" alt="Model Y pull over · dark" loading="lazy">
+            <div><a href="media/robotaxi/model-y-pull-over-dark.png" target="_blank" rel="noopener">Full size ↗</a></div>
           </figure>
-          <button type="button" class="tile light" popovertarget="view-robotaxi-wifi-disabled-light-webp">
-            <img src="media/robotaxi/wifi-disabled-light@2x.webp" alt="" loading="lazy">
-            <span>Wi-Fi disabled · light</span>
+          <button type="button" class="tile light" popovertarget="view-robotaxi-model-y-pull-over-light-png">
+            <img src="media/robotaxi/model-y-pull-over-light.png" alt="" loading="lazy">
+            <span>Model Y pull over · light</span>
           </button>
-          <figure class="viewer" id="view-robotaxi-wifi-disabled-light-webp" popover="auto">
-            <figcaption><strong>Wi-Fi disabled · light</strong><button type="button" popovertarget="view-robotaxi-wifi-disabled-light-webp" popovertargetaction="hide">Close</button></figcaption>
-            <img src="media/robotaxi/wifi-disabled-light@3x.webp" alt="Wi-Fi disabled · light" loading="lazy">
-            <div><a href="media/robotaxi/wifi-disabled-light@2x.webp" target="_blank" rel="noopener">2× ↗</a> <a href="media/robotaxi/wifi-disabled-light@3x.webp" target="_blank" rel="noopener">3× ↗</a></div>
+          <figure class="viewer" id="view-robotaxi-model-y-pull-over-light-png" popover="auto">
+            <figcaption><strong>Model Y pull over · light</strong><button type="button" popovertarget="view-robotaxi-model-y-pull-over-light-png" popovertargetaction="hide">Close</button></figcaption>
+            <img src="media/robotaxi/model-y-pull-over-light.png" alt="Model Y pull over · light" loading="lazy">
+            <div><a href="media/robotaxi/model-y-pull-over-light.png" target="_blank" rel="noopener">Full size ↗</a></div>
           </figure>
-          <button type="button" class="tile dark" popovertarget="view-robotaxi-wifi-weak-signal-dark-webp">
-            <img src="media/robotaxi/wifi-weak-signal-dark@2x.webp" alt="" loading="lazy">
-            <span>Wi-Fi weak signal · dark</span>
+          <button type="button" class="tile dark" popovertarget="view-robotaxi-pull-over-dark-png">
+            <img src="media/robotaxi/pull-over-dark.png" alt="" loading="lazy">
+            <span>Pull over · dark</span>
           </button>
-          <figure class="viewer" id="view-robotaxi-wifi-weak-signal-dark-webp" popover="auto">
-            <figcaption><strong>Wi-Fi weak signal · dark</strong><button type="button" popovertarget="view-robotaxi-wifi-weak-signal-dark-webp" popovertargetaction="hide">Close</button></figcaption>
-            <img src="media/robotaxi/wifi-weak-signal-dark@3x.webp" alt="Wi-Fi weak signal · dark" loading="lazy">
-            <div><a href="media/robotaxi/wifi-weak-signal-dark@2x.webp" target="_blank" rel="noopener">2× ↗</a> <a href="media/robotaxi/wifi-weak-signal-dark@3x.webp" target="_blank" rel="noopener">3× ↗</a></div>
+          <figure class="viewer" id="view-robotaxi-pull-over-dark-png" popover="auto">
+            <figcaption><strong>Pull over · dark</strong><button type="button" popovertarget="view-robotaxi-pull-over-dark-png" popovertargetaction="hide">Close</button></figcaption>
+            <img src="media/robotaxi/pull-over-dark.png" alt="Pull over · dark" loading="lazy">
+            <div><a href="media/robotaxi/pull-over-dark.png" target="_blank" rel="noopener">Full size ↗</a></div>
           </figure>
-          <button type="button" class="tile light" popovertarget="view-robotaxi-wifi-weak-signal-light-webp">
-            <img src="media/robotaxi/wifi-weak-signal-light@2x.webp" alt="" loading="lazy">
-            <span>Wi-Fi weak signal · light</span>
+          <button type="button" class="tile light" popovertarget="view-robotaxi-pull-over-light-png">
+            <img src="media/robotaxi/pull-over-light.png" alt="" loading="lazy">
+            <span>Pull over · light</span>
           </button>
-          <figure class="viewer" id="view-robotaxi-wifi-weak-signal-light-webp" popover="auto">
-            <figcaption><strong>Wi-Fi weak signal · light</strong><button type="button" popovertarget="view-robotaxi-wifi-weak-signal-light-webp" popovertargetaction="hide">Close</button></figcaption>
-            <img src="media/robotaxi/wifi-weak-signal-light@3x.webp" alt="Wi-Fi weak signal · light" loading="lazy">
-            <div><a href="media/robotaxi/wifi-weak-signal-light@2x.webp" target="_blank" rel="noopener">2× ↗</a> <a href="media/robotaxi/wifi-weak-signal-light@3x.webp" target="_blank" rel="noopener">3× ↗</a></div>
+          <figure class="viewer" id="view-robotaxi-pull-over-light-png" popover="auto">
+            <figcaption><strong>Pull over · light</strong><button type="button" popovertarget="view-robotaxi-pull-over-light-png" popovertargetaction="hide">Close</button></figcaption>
+            <img src="media/robotaxi/pull-over-light.png" alt="Pull over · light" loading="lazy">
+            <div><a href="media/robotaxi/pull-over-light.png" target="_blank" rel="noopener">Full size ↗</a></div>
           </figure>
         </div>
       </section>
       <section class="block" id="endpoints">
         <h2>Endpoint references</h2>
-        <p>Two new action names appeared in this build. The scan found no new URL or path for either action.</p>
+        <p>One new action name refers to setting a destination. The scan found no corresponding API address.</p>
         <div class="rows">
           <details class="row">
             <summary>API URLs and paths <span class="no-changes">No changes</span></summary>
@@ -137,28 +150,18 @@
             </div>
           </details>
           <details class="row" open>
-            <summary><span><span class="positive">Added</span> Ride destination behavior</span></summary>
+            <summary><span><span class="positive">Added</span> Set a ride destination</span></summary>
             <div class="row-body">
-              <p>This name points to a change in how the vehicle handles a stop, such as a pickup or drop-off.</p>
+              <p>This action name matches the new destination prompts. It doesn’t establish when riders can use the control.</p>
               <div class="wording">
                 <p>Action identifier</p>
-                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>RobotaxiUpdateDestinationBehaviorAction</code></div>
-              </div>
-            </div>
-          </details>
-          <details class="row" open>
-            <summary><span><span class="positive">Added</span> Cabin hotspot</span></summary>
-            <div class="row-body">
-              <p>This name suggests a control for turning the in-car Wi-Fi hotspot on or off.</p>
-              <div class="wording">
-                <p>Action identifier</p>
-                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>SetHotspotEnabledAction</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>RobotaxiSetDestinationAction</code></div>
               </div>
             </div>
           </details>
         </div>
       </section>
-      <p class="deck">These changes appear in the app. Availability may vary by vehicle and region.</p>
+      <p class="deck">The scan covered the readable app bundle. It couldn’t compare text in the encrypted native executable.</p>
     </article>
   </main>
 </body>

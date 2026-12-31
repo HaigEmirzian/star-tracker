@@ -25,7 +25,7 @@ for (const file of files) {
 }
 
 function card({ slug, ext, variants }) {
-  const label = slug.replace(/-(light|dark)$/, " · $1").replaceAll("-", " ").replace(/^wifi /, "Wi-Fi ").replace(/^./, s => s.toUpperCase());
+  const label = slug.replace(/-(light|dark)$/, " · $1").replaceAll("-", " ").replace(/^model y /, "Model Y ").replace(/^wifi /, "Wi-Fi ").replace(/^./, s => s.toUpperCase());
   const { src } = variants.at(-1);
   if (videoExtensions.has(ext)) {
     return [
