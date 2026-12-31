@@ -2,15 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import RobotaxiPanel, { type RobotaxiPanelProps } from "@/components/tabs/tesla/RobotaxiPanel";
-
-// Only one tab today ("robotaxi") — kept as a union type and the same
-// ARIA-tablist shape as TabSwitcher.tsx so adding a second Tesla tab later
-// (e.g. Optimus, Energy) is a small diff rather than a rewrite.
 import TrackerNavigation from "@/components/TrackerNavigation";
 
-type Tab = "robotaxi";
+type Tab = "robotaxi" | "updates";
 
-const TABS = [{ key: "robotaxi", label: "Robotaxi" }] as const;
+const TABS: { key: Tab; label: string }[] = [
+  { key: "robotaxi", label: "Robotaxi" },
+  { key: "updates", label: "iOS Updates" },
+];
 
 function isTypingTarget(el: EventTarget | null) {
   if (!(el instanceof HTMLElement)) return false;
@@ -24,7 +23,7 @@ export interface TeslaTabSwitcherProps {
 
 export default function TeslaTabSwitcher({ robotaxiData, siteToggle }: TeslaTabSwitcherProps) {
   const [tab, setTab] = useState<Tab>("robotaxi");
-  const buttonRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ robotaxi: null });
+  const buttonRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ robotaxi: null, updates: null });
   const tablistRef = useRef<HTMLDivElement>(null);
 
   function selectTab(key: Tab, focusButton: boolean) {
@@ -92,7 +91,7 @@ export default function TeslaTabSwitcher({ robotaxiData, siteToggle }: TeslaTabS
               aria-controls={`tesla-panel-${t.key}`}
               tabIndex={tab === t.key ? 0 : -1}
               onClick={() => selectTab(t.key, false)}
-              className={`rounded-full px-6 py-2 text-sm font-medium tracking-wide transition-colors ${
+              className={`whitespace-nowrap rounded-full px-6 py-2 text-sm font-medium tracking-wide transition-colors ${
                 tab === t.key ? "bg-white text-black" : "text-white/60 hover:text-white"
               }`}
             >
@@ -104,6 +103,14 @@ export default function TeslaTabSwitcher({ robotaxiData, siteToggle }: TeslaTabS
 
       <div role="tabpanel" id={`tesla-panel-${tab}`} aria-labelledby={`tesla-tab-${tab}`}>
         {tab === "robotaxi" && <RobotaxiPanel {...robotaxiData} />}
+        {tab === "updates" && (
+          <iframe
+            title="Tesla and Robotaxi iOS release notes"
+            src="/ios-release-notes/index.html"
+            sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            className="mx-auto block h-[36rem] w-full max-w-[850px] sm:h-[26rem] rounded-xl border border-white/15 bg-[#0e1117]"
+          />
+        )}
       </div>
     </div>
   );

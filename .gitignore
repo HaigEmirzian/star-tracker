@@ -34,6 +34,9 @@
 /ios-updates/ipas/**/.*.lock/
 /ios-updates/ipas/**/.download-*/
 /ios-updates/reports/
+*-report.tar.gz.gpg
+*-report.tar.gz
+*-report.zip
 
 # debug
 npm-debug.log*

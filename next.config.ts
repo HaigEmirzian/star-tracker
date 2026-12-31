@@ -16,6 +16,10 @@ const WASM_IMPORT_SPECIFIER = /^#wasm-(single|multi)-thread$/;
 const NODE_BUILTIN_STUB = "./lib/empty-module.ts";
 
 const nextConfig: NextConfig = {
+  // Local report files must stay out of server bundles, even during a local build.
+  outputFileTracingExcludes: {
+    "/*": ["./ios-updates/reports/**/*"],
+  },
   images: {
     // Scoped narrowly to the exact hostnames actually hotlinked from
     // lib/data/gpuSpecs.ts — don't widen this without a corresponding new
