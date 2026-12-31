@@ -26,6 +26,12 @@ const colossus2ItPowerForecast: CitedFigure<string> = {
   note: "Musk forecast roughly double the 1,246 MW estimated by Epoch AI (https://epoch.ai/data/ai-data-centers/directory/colossus-2). He did not specify which buildings the forecast includes or confirm commissioning.",
 };
 
+const southavenPowerTransition: CitedFigure<string> = {
+  value: "On Dec. 31, SpaceXSI said it plans to retire 25 of 69 temporary Southaven turbines by mid-January 2027 and remove the rest by July as it switches to permanent power.",
+  source: "https://www.actionnews5.com/2026/12/31/spacexsi-64-wall-removal-temp-turbines-southaven-be-done-this-summer/",
+  sourceLabel: "Action News 5 — Dec. 31 SpaceXSI statement",
+};
+
 // Manually maintained, cited data on SpaceX's third-party AI compute
 // contracts (Colossus data center leases, plus the Cursor acquisition).
 // Same discipline as starmindStatic.ts/fccStatic.ts: every dollar/capacity
@@ -211,6 +217,7 @@ export const dealsRollup = {
     sourceLabel: "Elon Musk – Dec. 5 request for Grok inference capacity",
   } as CitedFigure<string>,
   colossus2ItPowerForecast,
+  southavenPowerTransition,
   colossusCapacityGw: {
     value: 2,
     source: "https://www.teslarati.com/spacex-confirms-third-massive-compute-deal-colossus-memphis/",
@@ -225,4 +232,4 @@ export const dealsRollup = {
   } as CitedFigure<number>,
 };
 
-export const dealsLastUpdated = "2026-12-30";
+export const dealsLastUpdated = "2026-12-31";
