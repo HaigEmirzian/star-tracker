@@ -23,6 +23,36 @@ Select **Tesla** in the site switcher to open the **Robotaxi** tab.
   permits. **News** pulls in recent publisher coverage, and **Economics** lets
   you explore estimated fares and costs.
 
+### iOS release notes
+
+**Tesla → iOS Updates** shows one iPhone release per app. Selecting a card
+opens its report below both cards. Select the other app to switch reports or select
+the same card again to close it. Development and production both use the
+reader-facing pages in [public/ios-release-notes](./public/ios-release-notes/).
+The full comparison is available on localhost during development at
+[the local index](http://localhost:3000/local-ios-reports/index.html).
+
+1. Download the encrypted artifact into the Git-ignored folder `ios-updates/reports/`.
+   Decrypt and review it there. Keep the passphrase in the local GPG prompt.
+2. Write a fresh summary in `tesla.html` or `robotaxi.html` and update the
+   matching card in `index.html`. Give confirmed changes and features still
+   in testing separate labels. Start each disclosure expanded with `<details open>`.
+   List endpoint URL and path changes separately from named actions. State when
+   the scan has no matches or incomplete coverage. Keep technical diffs, account-specific
+   references and credentials in the ignored workspace.
+3. Review all added media listed in the report, including files beyond the
+   thumbnail limit. Clear the previous release’s gallery for that app. Put
+   approved, metadata-free copies in `public/ios-release-notes/media/<app>/`. Use
+   descriptive lowercase filenames with hyphens. Group image sizes with
+   `@2x` and `@3x`. Preserve animation for GIFs and export videos as MP4 or WebM.
+   Run `node scripts/ios-release-media.mjs robotaxi` or
+   `node scripts/ios-release-media.mjs tesla` to refresh that app’s report.
+   Each report links to its own gallery through **View all media**. Use an
+   empty app folder for a release with no new media. Every file under
+   `public/` is directly accessible.
+4. Preview both cards with `npm run dev`. Review the entire staged diff before
+   pushing a PR. Every line in the PR, including hidden HTML, is public.
+
 ## Data sources
 
 - **Starlink satellite count & orbital shells** — [CelesTrak](https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=json)

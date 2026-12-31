@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Tesla 4.64.2 · iOS Release Notes</title>
+  <link rel="stylesheet" href="notes.css">
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a>
+    <a href="index.html">iOS Release Notes</a>
+    <a href="tesla-media.html">View all media</a>
+  </nav>
+  <main class="wrap">
+    <figure class="cover tesla"><span>Tesla<br>4.64.2</span><img src="model-y.webp" alt="Red Tesla Model Y"></figure>
+    <article class="article" aria-labelledby="headline">
+      <header class="intro">
+        <h1 id="headline">A Cybercab service visit after the next trip</h1>
+        <p class="deck">New wording tells owners when their Cybercab will head to Tesla Service. The app also adds checks for open doors and a trunk, along with a parking state called “Park nearby.”</p>
+        <p class="meta">iPhone · 4.64.1 → 4.64.2 · Builds 5029 → 5038</p>
+        <p class="report-links"><a href="#media">Added media</a><a href="#endpoints">Endpoint references</a></p>
+      </header>
+      <section class="block" id="changes">
+        <h2>What changed</h2>
+        <div class="rows">
+          <details class="row" open>
+            <summary>When the Cybercab heads to service</summary>
+            <div class="row-body">
+              <p>The timing is more specific. A new message says the car will finish its next trip before heading to Tesla Service. Earlier wording asked the owner to schedule service soon.</p>
+              <div class="wording">
+                <p>App wording</p>
+                <div class="removed"><b aria-hidden="true">−</b><span class="sr-only">Removed: </span><code>Schedule soon to make Cybercab available</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>After its next trip, your Cybercab will drive to Tesla Service.</code></div>
+              </div>
+            </div>
+          </details>
+          <details class="row" open>
+            <summary>Front doors and trunk</summary>
+            <div class="row-body">
+              <p>The app now checks whether either front door or the trunk of a dispatched vehicle might still be open. The comparison doesn’t show who would receive a warning.</p>
+              <div class="wording">
+                <p>New checks</p>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>getDispatchedVehicleDriverFrontDoorMayBeOpen</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>getDispatchedVehiclePassengerFrontDoorMayBeOpen</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>getDispatchedVehicleTrunkMayBeOpen</code></div>
+              </div>
+            </div>
+          </details>
+          <details class="row" open>
+            <summary>Parking nearby</summary>
+            <div class="row-body">
+              <p>The app adds a “Park nearby” state and a way to track its progress. Earlier names for picking a parking lot and setting a default home location disappeared. The scan can’t tell us how the car chooses a parking spot.</p>
+              <div class="wording">
+                <p>Parking references</p>
+                <div class="removed"><b aria-hidden="true">−</b><span class="sr-only">Removed: </span><code>getCybercabBestParkingLotPick</code></div>
+                <div class="removed"><b aria-hidden="true">−</b><span class="sr-only">Removed: </span><code>getCybercabHomeCandidates</code></div>
+                <div class="removed"><b aria-hidden="true">−</b><span class="sr-only">Removed: </span><code>CYBERCAB_HOME_AUTO_DEFAULT</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>proto.robotaxi.VehicleOperationalState.ParkNearby</code></div>
+                <div class="added"><b aria-hidden="true">+</b><span class="sr-only">Added: </span><code>proto.robotaxi.VehicleOperationalState.ParkNearby.Stage</code></div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+      <section class="block" id="media">
+        <h2>Added media <span class="total">· 0</span></h2>
+        <p>No new standalone images, animations or videos appeared in this build.</p>
+      </section>
+      <section class="block" id="endpoints">
+        <h2>Endpoint references</h2>
+        <p>The scan found no added or removed URLs, paths or named actions.</p>
+        <div class="rows">
+          <details class="row">
+            <summary>API URLs and paths <span class="no-changes">No changes</span></summary>
+            <div class="row-body">
+              <p>The scan found no added or removed URL, path or endpoint constant.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+      <p class="deck">The scan covered the readable app bundle. It couldn’t compare text in the encrypted native executable.</p>
+    </article>
+  </main>
+</body>
+</html>
