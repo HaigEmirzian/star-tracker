@@ -8,7 +8,7 @@ const q3EarningsSource = {
 // October 31 company forecasts, cross-checked against reporting reproducing
 // Musk's posts. These targets do not establish an updated installed total.
 const colossusBuildout: CitedFigure<string> = {
-  value: "Musk's Oct 31 targets: Gun Range - 220K GB300s for training, operational by end of November; Spam - about 200K GB300s for inference, in December. He also targets around 1.2M Blackwell GPUs at Colossus 2 by year-end. These are forecasts, not confirmed operational capacity.",
+  value: "Musk's Oct 31 targets: Gun Range - 220K GB300s for training, operational by end of November; Spam - about 200K GB300s for inference, in December. He also targets around 1.2M Blackwell GPUs at Colossus 2 by year-end. These are forecasts, not confirmed operational capacity. On Dec 30, Musk reported that SpaceX had more than 1.2M operational Blackwell GPUs, including 1M GB300s. He did not give a site breakdown or confirm commissioning of Gun Range or Spam.",
   source: "https://x.com/elonmusk/status/2116587474021691629",
   sourceLabel: "Elon Musk - Oct 31 Gun Range and Spam buildout targets",
 };
@@ -199,6 +199,12 @@ export const dealsRollup = {
   // Included in the existing source list; the text appears in the GPU note.
   colossusBuildout,
   colossusYearEndTarget,
+  colossusOperationalClaim: {
+    value: "More than 1.2M operational Blackwell GPUs, including 1M GB300s (Musk, Dec 30)",
+    source: "https://x.com/elonmusk/status/2138304895585329153",
+    sourceLabel: "Elon Musk - Dec 30 reported operational Blackwell inventory",
+    note: "Musk did not specify the site breakdown or confirm commissioning of Gun Range or Spam.",
+  } as CitedFigure<string>,
   colossusTrainingPlan: {
     value: "On Dec. 5, 2026, Elon Musk said SpaceX is seeking outside compute for Grok inference so it can use unleased Colossus 2 capacity for model training.",
     source: "https://x.com/elonmusk/status/2129238004443009475",
@@ -219,4 +225,4 @@ export const dealsRollup = {
   } as CitedFigure<number>,
 };
 
-export const dealsLastUpdated = "2026-12-06";
+export const dealsLastUpdated = "2026-12-30";
