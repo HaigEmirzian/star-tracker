@@ -70,6 +70,11 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
         sourceLabel: "WSJ — Round Rock police update on the Dec. 15 Cybercab crash",
       },
       {
+        value: "2026-12-28 — Round Rock crash report excerpts published",
+        source: "https://eletric-vehicles.com/tesla/tesla-cybercab-made-unsafe-lane-change-in-texas-crash-police-report-says/",
+        sourceLabel: "EV — published Round Rock police report excerpts",
+      },
+      {
         value: "2026-12-03",
         source: "https://x.com/elonmusk/status/2128358917470318873",
         sourceLabel: "Elon Musk — Dec. 3 highway rollout statement",
@@ -86,7 +91,7 @@ export const robotaxiCities: RobotaxiCityStatus[] = [
       },
     ],
     notes:
-      "First city to run unsupervised. Public Cybercab rides opened in a limited Austin geofence on 2026-09-04. On 2026-10-17, Tesla app notifications reported Cybercab rides available until midnight local time. On 2026-12-03, Musk said highway operations were coming soon in response to an Austin Robotaxi update. He gave no start date, routes, or vehicle details. On 2026-12-14, Tesla announced two private Robotaxi-only Supercharger sites in Austin with 96 and 24 stalls, for 120 dedicated charging stalls. On Dec. 17, Round Rock police told The Wall Street Journal that an unoccupied Cybercab took evasive action before striking a barrier on Dec. 15. Police sought onboard footage from Tesla and were still investigating why the vehicle took evasive action. On Dec. 17, NHTSA told TechCrunch it was in contact with Tesla to obtain more information about the crash and had not opened a formal investigation. Dec. 17 booking reports described local Robotaxi trips in both Austin and Round Rock, but trips between the two were largely unavailable as vehicles appeared to avoid roads with speed limits of 45 mph or higher. The in-app service-area map still showed one zone. Tesla had not confirmed the routing policy.",
+      "First city to run unsupervised. Public Cybercab rides opened in a limited Austin geofence on 2026-09-04. On 2026-10-17, Tesla app notifications reported Cybercab rides available until midnight local time. On 2026-12-03, Musk said highway operations were coming soon in response to an Austin Robotaxi update. He gave no start date, routes, or vehicle details. On 2026-12-14, Tesla announced two private Robotaxi-only Supercharger sites in Austin with 96 and 24 stalls, for 120 dedicated charging stalls. On Dec. 17, Round Rock police told The Wall Street Journal that an unoccupied Cybercab took evasive action before striking a barrier on Dec. 15. Police sought onboard footage from Tesla. On Dec. 28, published excerpts from the crash report described the Cybercab entering the marked area between the roadway and exit lane during a lane change and striking the barrier. The same reporting attributed one contributing factor to the report, an unsafe lane change. A witness described a pickup changing lanes, while Tesla told police its review of the footage showed no other vehicle involved. The published excerpts do not establish a formal finding of fault. On Dec. 17, NHTSA told TechCrunch it was in contact with Tesla to obtain more information about the crash and had not opened a formal investigation. Dec. 17 booking reports described local Robotaxi trips in both Austin and Round Rock, but trips between the two were largely unavailable as vehicles appeared to avoid roads with speed limits of 45 mph or higher. The in-app service-area map still showed one zone. Tesla had not confirmed the routing policy.",
   },
   {
     id: "dallas",
