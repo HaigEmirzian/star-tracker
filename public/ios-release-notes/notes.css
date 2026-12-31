@@ -51,7 +51,9 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 }
 
 .index {
-  padding-block: 2rem;
+  width: min(100% - clamp(2rem, 7vw, 6rem), 1260px);
+  margin-inline: auto;
+  padding-block: clamp(1.4rem, 3vw, 2.75rem);
 }
 
 .index h1 {
@@ -62,7 +64,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   margin-top: 1.4rem;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: .85rem;
+  gap: clamp(.85rem, 1.6vw, 1.5rem);
 }
 .tesla {
   --accent: #ffacaa;
@@ -77,16 +79,24 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .card {
   display: flex;
   flex-direction: column;
-  padding: 1.3rem;
+  padding: clamp(1rem, 2.2vw, 1.8rem);
   color: inherit;
   text-decoration: none;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: linear-gradient(145deg, var(--tint), #171d27 76%);
 }
-.card:hover, details:hover {
+.card:hover, .card[aria-expanded="true"], details:hover {
   border-color: var(--accent);
 }
+
+.card[aria-expanded="true"] > span span { display: inline-block; transform: rotate(180deg); }
+#report:focus { outline: none; }
+#report:not(:empty) { margin-top: 1.5rem; border-top: 1px solid var(--line); }
+#report .wrap { width: 100%; padding-inline: 0; }
+#report .article { max-width: 100%; }
+#report .intro { max-width: 78ch; }
+#report .row-body p { max-width: 85ch; }
 
 .card p:last-of-type {
   margin: .8rem 0 1.2rem;
@@ -132,6 +142,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 
 .card-title img {
   width: 30%;
+  max-width: 190px;
   aspect-ratio: 444 / 232;
   object-fit: contain;
 }
@@ -152,8 +163,7 @@ nav {
   padding: .5rem;
 }
 
-/* The dashboard already provides site navigation above its release notes frame. */
-#embedded:target { display: none; }
+nav[hidden] { display: none; }
 
 nav a {
   font-weight: 700;
@@ -347,7 +357,9 @@ button.tile { padding: 0; text-align: left; font: inherit; font-size: .83rem; cu
 .tile figcaption { padding: .5rem .7rem; }
 .viewer {
   width: min(95vw, 1040px);
-  max-height: 92dvh;
+  inset-block: calc(var(--preview-top, 0px) + var(--preview-height, 100dvh) / 2) auto;
+  transform: translateY(-50%);
+  max-height: calc(var(--preview-height, 100dvh) * .92);
   margin: auto;
   padding: 0;
   border: 1px solid var(--line);
@@ -356,7 +368,7 @@ button.tile { padding: 0; text-align: left; font: inherit; font-size: .83rem; cu
   background: #141d29;
 }
 .viewer::backdrop { background: #03070dd9; }
-.viewer img { display: block; width: 100%; max-height: 70dvh; object-fit: contain; }
+.viewer img { display: block; width: 100%; max-height: calc(var(--preview-height, 100dvh) * .7); object-fit: contain; }
 .viewer img[alt$="light"] { background: #f1f4f8; }
 .viewer figcaption, .viewer > div { display: flex; align-items: center; gap: 1rem; padding: .7rem 1rem; }
 .viewer figcaption { justify-content: space-between; }

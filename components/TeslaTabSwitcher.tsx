@@ -21,6 +21,25 @@ export interface TeslaTabSwitcherProps {
   siteToggle?: ReactNode;
 }
 
+// Size the frame to its content so only the dashboard scrolls.
+function fitReleaseNotes(frame: HTMLIFrameElement | null) {
+  if (!frame) return;
+  const observer = new ResizeObserver(([entry]) => {
+    frame.style.height = Math.ceil(entry.contentRect.height) + "px";
+  });
+  function observePage() {
+    observer.disconnect();
+    const body = frame?.contentDocument?.body;
+    if (body) observer.observe(body);
+  }
+  frame.addEventListener("load", observePage);
+  observePage();
+  return () => {
+    frame.removeEventListener("load", observePage);
+    observer.disconnect();
+  };
+}
+
 export default function TeslaTabSwitcher({ robotaxiData, siteToggle }: TeslaTabSwitcherProps) {
   const [tab, setTab] = useState<Tab>("robotaxi");
   const buttonRefs = useRef<Record<Tab, HTMLButtonElement | null>>({ robotaxi: null, updates: null });
@@ -106,9 +125,9 @@ export default function TeslaTabSwitcher({ robotaxiData, siteToggle }: TeslaTabS
         {tab === "updates" && (
           <iframe
             title="Tesla and Robotaxi iOS release notes"
-            src="/ios-release-notes/index.html#embedded"
-            sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-            className="mx-auto block h-[36rem] w-full max-w-[850px] sm:h-[26rem] rounded-xl border border-white/15 bg-[#0e1117]"
+            src="/ios-release-notes/index.html"
+            ref={fitReleaseNotes}
+            className="mx-auto block w-full max-w-[1360px] rounded-xl bg-[#0e1117] ring-1 ring-white/15"
           />
         )}
       </div>

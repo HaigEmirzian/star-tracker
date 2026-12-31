@@ -25,8 +25,9 @@ Select **Tesla** in the site switcher to open the **Robotaxi** tab.
 
 ### iOS release notes
 
-**Tesla → iOS Updates** shows one iPhone release per app. Each card opens a
-standalone article in a new tab. Development and production both use the
+**Tesla → iOS Updates** shows one iPhone release per app. Selecting a card
+opens its report below both cards. Select the other app to switch reports or select
+the same card again to close it. Development and production both use the
 reader-facing pages in [public/ios-release-notes](./public/ios-release-notes/).
 The full comparison is available on localhost during development at
 [the local index](http://localhost:3000/local-ios-reports/index.html).

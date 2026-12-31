@@ -58,15 +58,15 @@ export default function RobotaxiFsdCounter() {
 
       <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5">
         <a href="https://www.tesla.com/fsd/safety" target="_blank" rel="noopener noreferrer" className="text-[10px] text-sky-100/70 underline decoration-sky-200/25 underline-offset-2 hover:text-sky-50">Tesla FSD safety counter</a>
-        {[fsdMilesAnchor.miles, fsdMilesAnchor.milesPerDay].map((figure) => (
+        {(["miles", "milesPerDay"] as const).map((metric) => (
           <a
-            key={figure.source}
-            href={figure.source}
+            key={metric}
+            href={fsdMilesAnchor[metric].source}
             target="_blank"
             rel="noopener noreferrer"
             className="text-[10px] text-sky-100/70 underline decoration-sky-200/25 underline-offset-2 hover:text-sky-50"
           >
-            {figure.sourceLabel}
+            {fsdMilesAnchor[metric].sourceLabel}
           </a>
         ))}
       </div>
