@@ -679,10 +679,10 @@ export const fsdAttachRate: CitedFigure<number> = {
 };
 
 export const fsdCumulativeMiles: CitedFigure<number> = {
-  value: 19_410_556_324,
+  value: 19_727_361_784,
   source: "https://www.tesla.com/fsd/safety",
-  sourceLabel: "Tesla FSD (Supervised) Vehicle Safety Report - Dec 25, 2026",
-  note: "Tesla’s public counter displayed this estimate at 23:24:44.990 UTC on December 25, 2026.",
+  sourceLabel: "Tesla FSD (Supervised) Vehicle Safety Report - Jan 1, 2027",
+  note: "Tesla’s public counter displayed this estimate at 23:24:55.358 UTC on January 1, 2027.",
 };
 
 // Periodically recalibrate against dated observations of Tesla's public FSD
@@ -690,7 +690,7 @@ export const fsdCumulativeMiles: CitedFigure<number> = {
 // measured counter delta; it must never be presented as live telemetry.
 export const fsdMilesAnchor = {
   miles: fsdCumulativeMiles,
-  asOfIso: "2026-12-25T23:24:44.990Z",
+  asOfIso: "2027-01-01T23:24:55.358Z",
   milesPerDay: {
     value: 45_257_139,
     source: "https://www.tesla.com/fsd/safety",
